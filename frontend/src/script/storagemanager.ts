@@ -1,29 +1,22 @@
 import {  AnyBook, FutureBook } from "./bookinterfaces";
 
-export const addBook = (book: AnyBook) => {
-    let books = localStorage.getItem("local-books");
-    let currentBooks;
-    if(books) {
-        currentBooks = JSON.parse(books)
-    } else {
-        currentBooks = [];
-    }
-    currentBooks.push(book);
-    localStorage.setItem("local-books", JSON.stringify(currentBooks));
+export enum BookType {
+    Current,
+    Future
 }
 
-export const addFutureBook = (book: FutureBook) => {
-    let books = localStorage.getItem("future-local-books");
-    let currentBooks;
-    currentBooks = books ? JSON.parse(books) : [];
-    currentBooks.push(book);
-    localStorage.setItem("future-local-books", JSON.stringify(currentBooks));
-}
-
-export const nextID = (bookType: number): number => { // 0 = Current, 1 = Future
-    const books = bookType === 0 ? getBooks() : getFutureBooks();
+export const nextID = (type: BookType): number => { // 0 = Current, 1 = Future
+    const books = type === BookType.Current ? getBooks() : getFutureBooks();
     if(books.length === 0) return 1;
     return books[books.length - 1]["book-id"] + 1;
+}
+
+export const addBook = (book: AnyBook | FutureBook, type: BookType) => {
+    const storageItem = type === BookType.Current ? "local-books" : "future-local-books";
+    const books = localStorage.getItem(storageItem);
+    const currentBooks = books ? JSON.parse(books) : [];
+    currentBooks.push(book);
+    localStorage.setItem(storageItem, JSON.stringify(currentBooks));
 }
 
 export const getBooks = (): AnyBook[] => {
@@ -31,7 +24,7 @@ export const getBooks = (): AnyBook[] => {
     if (!books) return [];
     const parsedBooks = JSON.parse(books) || [];
 
-    // Converting date objects
+    // Converting date objects, specific to current books
     parsedBooks.forEach((book: AnyBook) => {
         if (book.obtained === "bought") {
             book["date-bought"] = new Date(book["date-bought"]);
@@ -57,15 +50,8 @@ export const getFutureBooks = (): FutureBook[] => {
     return parsedBooks;
 }
 
-export const getBookByID = (givenID: Number) => {
-    const books = getBooks();
-    const foundBook = books.find((book) => book["book-id"] === givenID);
-    if(!foundBook) return undefined;
-    return foundBook;
-}
-
-export const getFutureBookByID = (givenID: Number) => {
-    const books = getFutureBooks();
+export const getBookByID = (givenID: Number, type: BookType) => {
+    const books = type === BookType.Current ? getBooks() : getFutureBooks();
     const foundBook = books.find((book) => book["book-id"] === givenID);
     if(!foundBook) return undefined;
     return foundBook;

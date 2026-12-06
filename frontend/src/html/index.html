@@ -20,13 +20,14 @@
         <form id="login-form" method="POST">
             <div class="login-elements">
                 <label for="username">Username: </label>
-                <input type="text" id="username" name="username">
+                <input required type="text" id="username" name="username">
             </div>
             <div class="login-elements">
                 <label for="password">Password: </label>
-                <input type="password" id="password" name="password">
+                <input required type="password" id="password" name="password" pattern="(?=.*\d).{8,}"
+                    title="Password must be at least 8 characters long and contain at least one digit.">
             </div>
-            <button type="submit">Log In</button>
+            <button id="login-button" type="submit">Log In</button>
             <button id="register">Create Account</button>
             <button id="guest">Continue Without Account</button>
             <p>Continuing without an account will save to your browser storage. 

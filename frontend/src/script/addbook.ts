@@ -1,5 +1,5 @@
 import { BoughtBook, BorrowedBook, AnyBook } from "./bookinterfaces";
-import { addBook, nextID } from "./storagemanager.js";
+import { addBook, nextID, BookType } from "./storagemanager.js";
 import { hideInputs, showInputs } from "./bookform.js";
 
 document.getElementById("back")?.addEventListener("click", () => {
@@ -112,7 +112,7 @@ bookForm?.addEventListener("submit", (e: Event) => {
         return;
     }
 
-    addBook(newBook);
+    addBook(newBook, BookType.Current);
     alert(bookInformation.name + " has been added to the local book collection!")
     window.location.href = "books.html";
 });

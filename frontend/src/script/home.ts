@@ -1,10 +1,21 @@
+import { apiRequest, checkAuthentication } from "./api.js";
 import { getBooks } from "./storagemanager.js";
 import { getCover } from "./coverstorage.js";
 
 const logOutButton = document.getElementById("log-out");
-logOutButton?.addEventListener("click", (e) => {
+logOutButton?.addEventListener("click", async (e: Event) => {
     e.preventDefault();
-    window.location.href = "index.html";
+
+    try {
+        await apiRequest("/api/auth/logout", {
+            method: "POST",
+        });
+        window.location.href = "index.html";
+
+    } catch(error) {
+        alert(error);
+    }
+    
 });
 
 if(logOutButton && sessionStorage.getItem("guest") === "true") {
@@ -19,7 +30,15 @@ document.getElementById("book-wishlist")?.addEventListener("click", () => {
     window.location.href = "wishlist.html";
 });
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+
+    if(sessionStorage.getItem("guest") === "false") {
+        const authenticated = await checkAuthentication();
+        if(!authenticated) {
+            window.location.href = "index.html";
+        }
+    }
+
     const bookContainer = document.getElementById("book-container");
     if(!bookContainer) return;
     const currentBooks = getBooks().filter((book) => book.reading);

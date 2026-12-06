@@ -1,34 +1,27 @@
-export const addBook = (book) => {
-    let books = localStorage.getItem("local-books");
-    let currentBooks;
-    if (books) {
-        currentBooks = JSON.parse(books);
-    }
-    else {
-        currentBooks = [];
-    }
-    currentBooks.push(book);
-    localStorage.setItem("local-books", JSON.stringify(currentBooks));
-};
-export const addFutureBook = (book) => {
-    let books = localStorage.getItem("future-local-books");
-    let currentBooks;
-    currentBooks = books ? JSON.parse(books) : [];
-    currentBooks.push(book);
-    localStorage.setItem("future-local-books", JSON.stringify(currentBooks));
-};
-export const nextID = (bookType) => {
-    const books = bookType === 0 ? getBooks() : getFutureBooks();
+export var BookType;
+(function (BookType) {
+    BookType[BookType["Current"] = 0] = "Current";
+    BookType[BookType["Future"] = 1] = "Future";
+})(BookType || (BookType = {}));
+export const nextID = (type) => {
+    const books = type === BookType.Current ? getBooks() : getFutureBooks();
     if (books.length === 0)
         return 1;
     return books[books.length - 1]["book-id"] + 1;
+};
+export const addBook = (book, type) => {
+    const storageItem = type === BookType.Current ? "local-books" : "future-local-books";
+    const books = localStorage.getItem(storageItem);
+    const currentBooks = books ? JSON.parse(books) : [];
+    currentBooks.push(book);
+    localStorage.setItem(storageItem, JSON.stringify(currentBooks));
 };
 export const getBooks = () => {
     const books = localStorage.getItem("local-books");
     if (!books)
         return [];
     const parsedBooks = JSON.parse(books) || [];
-    // Converting date objects
+    // Converting date objects, specific to current books
     parsedBooks.forEach((book) => {
         if (book.obtained === "bought") {
             book["date-bought"] = new Date(book["date-bought"]);
@@ -52,15 +45,8 @@ export const getFutureBooks = () => {
     const parsedBooks = JSON.parse(books) || [];
     return parsedBooks;
 };
-export const getBookByID = (givenID) => {
-    const books = getBooks();
-    const foundBook = books.find((book) => book["book-id"] === givenID);
-    if (!foundBook)
-        return undefined;
-    return foundBook;
-};
-export const getFutureBookByID = (givenID) => {
-    const books = getFutureBooks();
+export const getBookByID = (givenID, type) => {
+    const books = type === BookType.Current ? getBooks() : getFutureBooks();
     const foundBook = books.find((book) => book["book-id"] === givenID);
     if (!foundBook)
         return undefined;

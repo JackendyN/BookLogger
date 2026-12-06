@@ -1,4 +1,4 @@
-import { getFutureBookByID, updateFutureBook, deleteFutureBook } from "./storagemanager.js";
+import { getBookByID, updateFutureBook, deleteFutureBook, BookType } from "./storagemanager.js";
 import { getCover, deleteCover } from "./coverstorage.js";
 import { FutureBook } from "./bookinterfaces.js";
 
@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const params = new URLSearchParams(window.location.search);
     bookId = Number(params.get("id"));
     if(!bookId) errorRedirect();
-    const bookUpdating = getFutureBookByID(bookId);
+    const bookUpdating = getBookByID(bookId, BookType.Future) as FutureBook;
     if(!bookUpdating) {
         errorRedirect();
         return;

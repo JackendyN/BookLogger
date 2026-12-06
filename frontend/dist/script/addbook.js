@@ -1,4 +1,4 @@
-import { addBook, nextID } from "./storagemanager.js";
+import { addBook, nextID, BookType } from "./storagemanager.js";
 import { hideInputs, showInputs } from "./bookform.js";
 document.getElementById("back")?.addEventListener("click", () => {
     window.location.href = "books.html";
@@ -89,7 +89,7 @@ bookForm?.addEventListener("submit", (e) => {
         console.log("Something went wrong.");
         return;
     }
-    addBook(newBook);
+    addBook(newBook, BookType.Current);
     alert(bookInformation.name + " has been added to the local book collection!");
     window.location.href = "books.html";
 });

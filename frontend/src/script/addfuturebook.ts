@@ -1,5 +1,5 @@
 import { FutureBook } from "./bookinterfaces";
-import { addFutureBook, nextID } from "./storagemanager.js";
+import { addBook, BookType, nextID } from "./storagemanager.js";
 
 document.getElementById("back")?.addEventListener("click", () => {
     window.location.href = "wishlist.html";
@@ -22,7 +22,7 @@ futureBookForm?.addEventListener("submit", (e: Event) => {
         obtaining: obtained === "borrowing" ? "borrowing" : "owning",
         location: location?.toString()
     };
-    addFutureBook(newFutureBook);
+    addBook(newFutureBook, BookType.Future);
     alert(newFutureBook["book-name"] + " has been added to the wishlist!")
     window.location.href = "wishlist.html";
 });

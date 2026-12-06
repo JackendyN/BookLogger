@@ -1,4 +1,4 @@
-import { getBookByID, updateBook, deleteBook } from "./storagemanager.js";
+import { getBookByID, updateBook, deleteBook, BookType } from "./storagemanager.js";
 import { getCover, deleteCover } from "./coverstorage.js";
 import { hideInputs, showInputs } from "./bookform.js";
 let bookId;
@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     bookId = Number(params.get("id"));
     if (!bookId)
         errorRedirect();
-    const bookUpdating = getBookByID(bookId);
+    const bookUpdating = getBookByID(bookId, BookType.Current);
     if (!bookUpdating) {
         errorRedirect();
         return;
@@ -57,9 +57,9 @@ document.addEventListener("DOMContentLoaded", async () => {
             const dateReturnedField = document.getElementById("date-returned");
             const borrowedFromField = document.getElementById("borrowed-from");
             returnedField.checked = bookUpdating.returned;
-            dateReturnedField.valueAsDate = bookUpdating["date-borrowed"];
-            if (bookUpdating["date-borrowed"]) {
-                dateBorrowedField.valueAsDate = bookUpdating["date-borrowed"];
+            dateBorrowedField.valueAsDate = bookUpdating["date-borrowed"];
+            if (bookUpdating["date-returned"]) {
+                dateReturnedField.valueAsDate = bookUpdating["date-returned"];
             }
             if (bookUpdating["date-due"]) {
                 dateDueField.valueAsDate = bookUpdating["date-due"];
