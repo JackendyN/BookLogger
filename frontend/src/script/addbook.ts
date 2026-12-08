@@ -1,6 +1,9 @@
 import { BoughtBook, BorrowedBook, AnyBook } from "./bookinterfaces";
 import { addBook, nextID, BookType } from "./storagemanager.js";
 import { hideInputs, showInputs } from "./bookform.js";
+import { saveCoverOnline } from "./api.js";
+
+const isUser = sessionStorage.getItem("guest") === "false";
 
 document.getElementById("back")?.addEventListener("click", () => {
     window.location.href = "books.html";
@@ -27,7 +30,7 @@ obtainSelect.addEventListener("change", () => {
 });
 
 const bookForm = document.getElementById("book-form") as HTMLFormElement;
-bookForm?.addEventListener("submit", (e: Event) => {
+bookForm?.addEventListener("submit", async (e: Event) => {
     e.preventDefault();
     let newBook: AnyBook;
     const formData = new FormData(bookForm);
@@ -37,6 +40,7 @@ bookForm?.addEventListener("submit", (e: Event) => {
         isReading: boolean | undefined,
         obtained: string | undefined,
         cover?: string | undefined,
+        coverPublicId?: string | undefined,
         dateBorrowed?: string | undefined,
         returned?: boolean | undefined,
         dateDue?: string | undefined,
@@ -51,11 +55,19 @@ bookForm?.addEventListener("submit", (e: Event) => {
         obtained: formData.get("obtained")?.toString(),
     };
 
-    const coverId = (
-        document.getElementById("cover") as HTMLInputElement
-    ).dataset.coverId;
-    if (coverId) {
-        bookInformation.cover = coverId;
+    const coverInput = document.getElementById("cover") as HTMLInputElement;
+    if(isUser) {
+        const imageFile = coverInput.files?.[0];
+        if(!imageFile) return;
+        const onlineImage = await saveCoverOnline(imageFile);
+        bookInformation.cover = onlineImage.url;
+        bookInformation.coverPublicId = onlineImage["cover-public-id"];
+
+    } else {
+        const coverId = coverInput.dataset.coverId;
+        if (coverId) {
+            bookInformation.cover = coverId;
+        }
     }
 
     if(bookInformation.obtained == "borrowed") {
@@ -82,6 +94,7 @@ bookForm?.addEventListener("submit", (e: Event) => {
             reading: bookInformation.isReading || false,
             obtained: "borrowed",
             cover: bookInformation.cover,
+            "cover-public-id": bookInformation.coverPublicId,
             "date-borrowed": new Date(bookInformation.dateBorrowed as string),
             returned: bookInformation.returned,
             "date-due": new Date(bookInformation.dateDue as string),
@@ -103,6 +116,7 @@ bookForm?.addEventListener("submit", (e: Event) => {
             reading: bookInformation.isReading || false,
             obtained: "bought",
             cover: bookInformation.cover,
+            "cover-public-id": bookInformation.coverPublicId,
             "date-bought": new Date(bookInformation.dateBought as string),
             "bought-from": bookInformation.boughtFrom,
         }
@@ -112,7 +126,6 @@ bookForm?.addEventListener("submit", (e: Event) => {
         return;
     }
 
-    addBook(newBook, BookType.Current);
-    alert(bookInformation.name + " has been added to the local book collection!")
+    await addBook(newBook, BookType.Current);
     window.location.href = "books.html";
 });

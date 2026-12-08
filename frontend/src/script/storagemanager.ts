@@ -1,9 +1,12 @@
 import {  AnyBook, FutureBook } from "./bookinterfaces";
+import { addBookOnline } from "./api.js";
 
 export enum BookType {
     Current,
     Future
 }
+
+let isUser = sessionStorage.getItem("guest") === "false";
 
 export const nextID = (type: BookType): number => { // 0 = Current, 1 = Future
     const books = type === BookType.Current ? getBooks() : getFutureBooks();
@@ -11,11 +14,18 @@ export const nextID = (type: BookType): number => { // 0 = Current, 1 = Future
     return books[books.length - 1]["book-id"] + 1;
 }
 
-export const addBook = (book: AnyBook | FutureBook, type: BookType) => {
+export const addBook = async (book: AnyBook | FutureBook, type: BookType) => {
+    isUser = sessionStorage.getItem("guest") === "false";
+    if(isUser) {
+        await addBookOnline(book, type);
+        return;
+    }
+
     const storageItem = type === BookType.Current ? "local-books" : "future-local-books";
     const books = localStorage.getItem(storageItem);
     const currentBooks = books ? JSON.parse(books) : [];
     currentBooks.push(book);
+    alert(book["book-name"] + " has been added to the local book collection!")
     localStorage.setItem(storageItem, JSON.stringify(currentBooks));
 }
 

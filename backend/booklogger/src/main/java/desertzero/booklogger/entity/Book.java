@@ -13,7 +13,7 @@ public abstract class Book {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @Column(unique = true)
+    @Column(nullable = false)
     private String name;
 
     @Column(nullable = false)

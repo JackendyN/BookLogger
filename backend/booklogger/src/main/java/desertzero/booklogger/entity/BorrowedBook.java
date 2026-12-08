@@ -20,15 +20,19 @@ public class BorrowedBook extends Book {
     private LocalDate dateReturned;
 
     @Column
+    private LocalDate dueDate;
+
+    @Column
     private boolean returned;
 
     @Column
     private String borrowedFrom;
 
-    public BorrowedBook(User user, String name, String author, String coverUrl, String coverPublicId, boolean reading, LocalDate dateBorrowed, LocalDate dateReturned, boolean returned, String borrowedFrom) {
+    public BorrowedBook(User user, String name, String author, String coverUrl, String coverPublicId, boolean reading, LocalDate dateBorrowed, LocalDate dateReturned, LocalDate dueDate, boolean returned, String borrowedFrom) {
         super(user, name, author, coverUrl, coverPublicId, reading);
         this.dateBorrowed = dateBorrowed;
         this.dateReturned = dateReturned;
+        this.dueDate = dueDate;
         this.returned = returned;
         this.borrowedFrom = borrowedFrom;
     }
@@ -47,6 +51,14 @@ public class BorrowedBook extends Book {
 
     public void setDateReturned(LocalDate dateReturned) {
         this.dateReturned = dateReturned;
+    }
+
+    public LocalDate getDueDate() {
+        return dueDate;
+    }
+
+    public void setDueDate(LocalDate dueDate) {
+        this.dueDate = dueDate;
     }
 
     public boolean isReturned() {

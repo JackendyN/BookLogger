@@ -1,19 +1,27 @@
+import { addBookOnline } from "./api.js";
 export var BookType;
 (function (BookType) {
     BookType[BookType["Current"] = 0] = "Current";
     BookType[BookType["Future"] = 1] = "Future";
 })(BookType || (BookType = {}));
+let isUser = sessionStorage.getItem("guest") === "false";
 export const nextID = (type) => {
     const books = type === BookType.Current ? getBooks() : getFutureBooks();
     if (books.length === 0)
         return 1;
     return books[books.length - 1]["book-id"] + 1;
 };
-export const addBook = (book, type) => {
+export const addBook = async (book, type) => {
+    isUser = sessionStorage.getItem("guest") === "false";
+    if (isUser) {
+        await addBookOnline(book, type);
+        return;
+    }
     const storageItem = type === BookType.Current ? "local-books" : "future-local-books";
     const books = localStorage.getItem(storageItem);
     const currentBooks = books ? JSON.parse(books) : [];
     currentBooks.push(book);
+    alert(book["book-name"] + " has been added to the local book collection!");
     localStorage.setItem(storageItem, JSON.stringify(currentBooks));
 };
 export const getBooks = () => {

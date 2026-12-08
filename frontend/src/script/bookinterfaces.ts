@@ -4,6 +4,7 @@ export interface Book {
     "author-name": string;
     reading: boolean;
     cover?: string;
+    "cover-public-id"?: string;
 }
 
 export interface BoughtBook extends Book {
@@ -28,6 +29,11 @@ export interface FutureBook {
     cover?: string;
     obtaining: "borrowing" | "owning";
     location?: string;
+}
+
+export interface OnlineCover {
+    url: string,
+    "cover-public-id": string;
 }
 
 export type AnyBook = BoughtBook | BorrowedBook;

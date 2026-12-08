@@ -1,4 +1,5 @@
 import { saveCover, deleteCover } from "./coverstorage.js";
+import { checkAuthentication } from "./api.js";
 
 export const hideInputs = (elements: HTMLLabelElement[]): void => {
     elements.forEach((element) => {
@@ -22,6 +23,16 @@ export const showInputs = (elements: HTMLLabelElement[]): void => {
     });
 }
 
+document.addEventListener("DOMContentLoaded", async () => {
+    if(sessionStorage.getItem("guest") === "false") {
+        const authenticated = await checkAuthentication();
+        if(!authenticated) {
+            window.location.href = "index.html";
+        }
+    }
+})
+
+const isUser = sessionStorage.getItem("guest") === "false";
 const imageInput = document.getElementById("cover") as HTMLInputElement;
 imageInput?.addEventListener("change", async () => {
     const imageFile = imageInput.files?.[0];
@@ -34,9 +45,11 @@ imageInput?.addEventListener("change", async () => {
 
     const imagePreview = document.getElementById("cover-preview") as HTMLImageElement;
     if(!imagePreview) return;
+    imagePreview.src = URL.createObjectURL(imageFile);
+    if(isUser) return; // Images for users are handled elsewhere
+
     const coverId = crypto.randomUUID();
     await saveCover(coverId, imageFile);
-    imagePreview.src = URL.createObjectURL(imageFile);
     imageInput.dataset.coverId = coverId;
 });
 

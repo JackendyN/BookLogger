@@ -1,3 +1,4 @@
+import { BookType } from "./storagemanager.js";
 let csrfToken = "";
 const API_URL = "http://localhost:8080";
 const initializeCSRF = async () => {
@@ -35,4 +36,43 @@ export const checkAuthentication = async () => {
         return false;
     }
     return response.ok;
+};
+export const addBookOnline = async (book, type) => {
+    delete book["book-id"];
+    let mapping = "";
+    if (type === BookType.Current) {
+        mapping = book.obtained === "borrowed" ? "borrowed" : "bought";
+    }
+    else {
+        mapping = "future";
+    }
+    try {
+        const response = await apiRequest("/api/book/add/" + mapping, {
+            method: "POST",
+            credentials: "include",
+            body: JSON.stringify(book)
+        });
+        alert(response);
+    }
+    catch (error) {
+        alert(error);
+    }
+};
+export const saveCoverOnline = async (imageFile) => {
+    const data = new FormData();
+    data.append('file', imageFile);
+    await initializeCSRF();
+    const response = await fetch(`${API_URL}/api/covers/upload`, {
+        method: 'POST',
+        body: data,
+        credentials: 'include',
+        headers: {
+            "X-XSRF-TOKEN": csrfToken,
+        }
+    });
+    if (!response.ok) {
+        throw new Error('Image upload failed');
+    }
+    const imageInformation = await response.json();
+    return imageInformation;
 };

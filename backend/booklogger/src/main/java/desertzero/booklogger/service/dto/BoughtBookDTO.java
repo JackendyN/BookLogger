@@ -1,0 +1,35 @@
+package desertzero.booklogger.service.dto;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.validation.constraints.NotNull;
+
+import java.time.LocalDate;
+
+public record BoughtBookDTO(
+
+    @NotNull
+    @JsonProperty("book-name")
+    String name,
+
+    @NotNull
+    @JsonProperty("author-name")
+    String author,
+
+    @JsonProperty("cover")
+    String coverUrl,
+
+    @JsonProperty("cover-public-id")
+    String coverPublicId,
+    boolean reading,
+
+    @NotNull
+    String obtained,
+
+    @NotNull
+    @JsonProperty("date-bought")
+    LocalDate dateBought,
+
+    @JsonProperty("bought-from")
+    String boughtFrom
+) {
+}
