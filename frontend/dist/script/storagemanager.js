@@ -1,12 +1,20 @@
-import { addBookOnline } from "./api.js";
+import { addBookOnline, checkAuthentication, getBooksOnline } from "./api.js";
 export var BookType;
 (function (BookType) {
     BookType[BookType["Current"] = 0] = "Current";
     BookType[BookType["Future"] = 1] = "Future";
 })(BookType || (BookType = {}));
 let isUser = sessionStorage.getItem("guest") === "false";
-export const nextID = (type) => {
-    const books = type === BookType.Current ? getBooks() : getFutureBooks();
+document.addEventListener("DOMContentLoaded", async () => {
+    if (isUser && !window.location.href.endsWith("index.html")) {
+        const authenticated = await checkAuthentication();
+        if (!authenticated) {
+            window.location.href = "index.html";
+        }
+    }
+});
+export const nextID = async (type) => {
+    const books = type === BookType.Current ? await getBooks() : await getFutureBooks();
     if (books.length === 0)
         return 1;
     return books[books.length - 1]["book-id"] + 1;
@@ -24,7 +32,12 @@ export const addBook = async (book, type) => {
     alert(book["book-name"] + " has been added to the local book collection!");
     localStorage.setItem(storageItem, JSON.stringify(currentBooks));
 };
-export const getBooks = () => {
+export const getBooks = async () => {
+    if (isUser) {
+        const books = await getBooksOnline("current");
+        console.log(JSON.stringify(books));
+        return books;
+    }
     const books = localStorage.getItem("local-books");
     if (!books)
         return [];
@@ -46,22 +59,27 @@ export const getBooks = () => {
     });
     return parsedBooks;
 };
-export const getFutureBooks = () => {
+export const getFutureBooks = async () => {
+    if (isUser) {
+        const books = await getBooksOnline("future");
+        console.log(JSON.stringify(books));
+        return books;
+    }
     const books = localStorage.getItem("future-local-books");
     if (!books)
         return [];
     const parsedBooks = JSON.parse(books) || [];
     return parsedBooks;
 };
-export const getBookByID = (givenID, type) => {
-    const books = type === BookType.Current ? getBooks() : getFutureBooks();
+export const getBookByID = async (givenID, type) => {
+    const books = type === BookType.Current ? await getBooks() : await getFutureBooks();
     const foundBook = books.find((book) => book["book-id"] === givenID);
     if (!foundBook)
         return undefined;
     return foundBook;
 };
-export const updateBook = (id, updatedBook) => {
-    const bookArray = getBooks();
+export const updateBook = async (id, updatedBook) => {
+    const bookArray = await getBooks();
     const currentBook = bookArray.find((book) => book["book-id"] === id);
     if (!currentBook)
         return false;
@@ -72,8 +90,8 @@ export const updateBook = (id, updatedBook) => {
     localStorage.setItem("local-books", JSON.stringify(bookArray));
     return true;
 };
-export const updateFutureBook = (id, updatedBook) => {
-    const bookArray = getFutureBooks();
+export const updateFutureBook = async (id, updatedBook) => {
+    const bookArray = await getFutureBooks();
     const currentBook = bookArray.find((book) => book["book-id"] === id);
     if (!currentBook)
         return false;
@@ -84,8 +102,8 @@ export const updateFutureBook = (id, updatedBook) => {
     localStorage.setItem("future-local-books", JSON.stringify(bookArray));
     return true;
 };
-export const deleteBook = (id) => {
-    const bookArray = getBooks();
+export const deleteBook = async (id) => {
+    const bookArray = await getBooks();
     const currentBook = bookArray.find((book) => book["book-id"] === id);
     if (!currentBook)
         return false;
@@ -96,8 +114,8 @@ export const deleteBook = (id) => {
     localStorage.setItem("local-books", JSON.stringify(bookArray));
     return true;
 };
-export const deleteFutureBook = (id) => {
-    const bookArray = getFutureBooks();
+export const deleteFutureBook = async (id) => {
+    const bookArray = await getFutureBooks();
     const currentBook = bookArray.find((book) => book["book-id"] === id);
     if (!currentBook)
         return false;

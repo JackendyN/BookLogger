@@ -27,6 +27,7 @@ export interface FutureBook {
     "book-name": string;
     "author-name": string;
     cover?: string;
+    "cover-public-id"?: string;
     obtaining: "borrowing" | "owning";
     location?: string;
 }
@@ -36,4 +37,4 @@ export interface OnlineCover {
     "cover-public-id": string;
 }
 
-export type AnyBook = BoughtBook | BorrowedBook;
+export type CurrentBook = BoughtBook | BorrowedBook;

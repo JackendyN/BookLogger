@@ -32,16 +32,10 @@ document.getElementById("book-wishlist")?.addEventListener("click", () => {
 
 document.addEventListener("DOMContentLoaded", async () => {
 
-    if(sessionStorage.getItem("guest") === "false") {
-        const authenticated = await checkAuthentication();
-        if(!authenticated) {
-            window.location.href = "index.html";
-        }
-    }
-
+    let isUser = sessionStorage.getItem("guest") === "false";
     const bookContainer = document.getElementById("book-container");
     if(!bookContainer) return;
-    const currentBooks = getBooks().filter((book) => book.reading);
+    const currentBooks = (await getBooks()).filter((book) => book.reading);
     bookContainer.innerHTML = currentBooks.length > 1 ?
         "<h2>Current Book(s):</h2>"
         : "<h2>Current Book:</h2>"
@@ -52,7 +46,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const bookListing = document.createElement("div");
         bookListing.className = "book";
         if(book.cover) {
-            const coverUrl = await getCover(book.cover);
+            const coverUrl = isUser ? book.cover : await getCover(book.cover);
                 if (coverUrl) {
                     bookListing.innerHTML += `
                         <img class="book-cover"
@@ -67,9 +61,10 @@ document.addEventListener("DOMContentLoaded", async () => {
             <h4>by <span class="bold">${book["author-name"]}</span></h4>
         `;
         if(book.obtained === "borrowed" && book["date-due"]) {
+            const dueDate = new Date(book["date-due"]);
             bookListing.innerHTML += `
                 <h3><span class="bold">Due Date:
-                ${book["date-due"].getMonth() + 1}/${book["date-due"].getUTCDate()}/${book["date-due"].getFullYear()}
+                ${dueDate.getMonth() + 1}/${dueDate.getUTCDate()}/${dueDate.getFullYear()}
                 </span></h3>
             `
         }

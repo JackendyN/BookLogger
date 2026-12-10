@@ -2,29 +2,29 @@ import { changeResetVisibility } from "./booklist.js";
 import { getBooks } from "./storagemanager.js";
 import { getCover } from "./coverstorage.js";
 let bookArray = [];
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
     changeResetVisibility("hide");
-    bookArray = getBooks();
+    bookArray = await getBooks();
     renderBooks(bookArray);
 });
 // Comparing dates for chronological sorting
 const compareDates = (bookA, bookB) => {
     let dateA;
     if (bookA.obtained === "borrowed") {
-        dateA = bookA["date-borrowed"];
+        dateA = new Date(bookA["date-borrowed"]);
     }
     else if (bookA.obtained === "bought") {
-        dateA = bookA["date-bought"];
+        dateA = new Date(bookA["date-bought"]);
     }
     else {
         return 0;
     }
     let dateB;
     if (bookB.obtained === "borrowed") {
-        dateB = bookB["date-borrowed"];
+        dateB = new Date(bookB["date-borrowed"]);
     }
     else if (bookB.obtained === "bought") {
-        dateB = bookB["date-bought"];
+        dateB = new Date(bookB["date-bought"]);
     }
     else {
         return 0;
@@ -53,16 +53,18 @@ const applyFilters = (books) => {
     if (Object.hasOwn(currentFilters, "year")) {
         newBooks = newBooks.filter((book) => {
             if (book.obtained === "borrowed") {
+                const dateBorrowed = new Date(book["date-borrowed"]);
                 return Object.hasOwn(currentFilters, "month")
-                    ? book["date-borrowed"].getUTCFullYear() === currentFilters.year
-                        && book["date-borrowed"].getUTCMonth() + 1 === currentFilters.month
-                    : book["date-borrowed"].getFullYear() === currentFilters.year;
+                    ? dateBorrowed.getUTCFullYear() === currentFilters.year
+                        && dateBorrowed.getUTCMonth() + 1 === currentFilters.month
+                    : dateBorrowed.getFullYear() === currentFilters.year;
             }
             else {
+                const dateBought = new Date(book["date-bought"]);
                 return Object.hasOwn(currentFilters, "month")
-                    ? book["date-bought"].getUTCFullYear() === currentFilters.year
-                        && book["date-bought"].getUTCMonth() + 1 === currentFilters.month
-                    : book["date-bought"].getFullYear() === currentFilters.year;
+                    ? dateBought.getUTCFullYear() === currentFilters.year
+                        && dateBought.getUTCMonth() + 1 === currentFilters.month
+                    : dateBought.getFullYear() === currentFilters.year;
             }
         });
     }
@@ -153,8 +155,8 @@ const renderBooks = async (books) => {
     for (const book of books) {
         if (sortMethod === "chronological") {
             const bookYear = book.obtained === "borrowed"
-                ? book["date-borrowed"].getFullYear()
-                : book["date-bought"].getFullYear();
+                ? (new Date(book["date-borrowed"])).getFullYear()
+                : (new Date(book["date-bought"])).getFullYear();
             if (!bookYears.includes(bookYear)) {
                 bookYears.push(bookYear);
                 const yearHeading = document.createElement("h2");
@@ -168,14 +170,15 @@ const renderBooks = async (books) => {
         const listing = document.createElement("div");
         listing.className = "book-listing";
         if (book.cover) {
-            const coverUrl = await getCover(book.cover);
+            const isUser = sessionStorage.getItem("guest") === "false";
+            const coverUrl = isUser ? book.cover : await getCover(book.cover);
             if (coverUrl) {
                 listing.innerHTML += `
-                    <img class="book-cover"
-                    src="${coverUrl}"
-                    alt="Book Cover"
-                    tabindex="0">
-                `;
+                        <img class="book-cover"
+                        src="${coverUrl}"
+                        alt="Book Cover"
+                        tabindex="0">
+                    `;
             }
         }
         else {
@@ -188,19 +191,21 @@ const renderBooks = async (books) => {
             </div>
         `;
         if (book.obtained === "borrowed") {
+            const dateBorrowed = new Date(book["date-borrowed"]);
             listing.innerHTML += `
                 <div class="when-obtained">
                     <h3><span class="bold">Borrowed On:</span></h3>
-                    <h3>${book["date-borrowed"].getUTCMonth() + 1}/${book["date-borrowed"].getUTCDate()}/${book["date-borrowed"].getFullYear()}</h3>
+                    <h3>${dateBorrowed.getUTCMonth() + 1}/${dateBorrowed.getUTCDate()}/${dateBorrowed.getFullYear()}</h3>
                 </div>
             `;
         }
         else {
+            const dateBought = new Date(book["date-bought"]);
             listing.innerHTML += `
                 <div class="when-obtained">
                     <h3><span class="bold">Obtained On:</span></h3>
                     <h3>
-                    ${book["date-bought"].getUTCMonth() + 1}/${book["date-bought"].getUTCDate()}/${book["date-bought"].getFullYear()}</h3>
+                    ${dateBought.getUTCMonth() + 1}/${dateBought.getUTCDate()}/${dateBought.getFullYear()}</h3>
                 </div>
             `;
         }

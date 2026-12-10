@@ -1,14 +1,14 @@
 import { getBookByID, updateBook, deleteBook, BookType } from "./storagemanager.js";
 import { getCover, deleteCover } from "./coverstorage.js";
 import { hideInputs, showInputs } from "./bookform.js";
-import { AnyBook } from "./bookinterfaces.js";
+import { CurrentBook } from "./bookinterfaces.js";
 
 let bookId: number;
 document.addEventListener("DOMContentLoaded", async () => {
     const params = new URLSearchParams(window.location.search);
     bookId = Number(params.get("id"));
     if(!bookId) errorRedirect();
-    const bookUpdating = getBookByID(bookId, BookType.Current) as AnyBook;
+    const bookUpdating = await getBookByID(bookId, BookType.Current) as CurrentBook;
     if(!bookUpdating) {
         errorRedirect();
         return;
@@ -73,9 +73,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     }
     
-    updateForm.addEventListener("submit", (e: Event) => {
+    updateForm.addEventListener("submit", async (e: Event) => {
         e.preventDefault();
-        let updatedBook: AnyBook;
+        let updatedBook: CurrentBook;
         const coverId = (
             document.getElementById("cover") as HTMLInputElement
         ).dataset.coverId;
@@ -107,7 +107,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             }
         }
 
-        if(updateBook(bookId, updatedBook)) {
+        if(await updateBook(bookId, updatedBook)) {
             alert(`${bookUpdating["book-name"]} has been updated.`);
             window.location.href = "books.html";
         } else {
@@ -119,7 +119,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const removeButton = document.getElementById("remove-book");
     removeButton?.addEventListener("click", async () => {
         if(window.confirm("Are you SURE you want to remove this book?")) {
-            if(deleteBook(bookId)) {
+            if(await deleteBook(bookId)) {
                 if(bookUpdating.cover) {
                     if(await deleteCover(bookUpdating.cover)) {
                         console.log("Cover has also been deleted.")

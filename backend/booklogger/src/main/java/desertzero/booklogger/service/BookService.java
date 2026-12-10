@@ -1,22 +1,23 @@
 package desertzero.booklogger.service;
 
-import desertzero.booklogger.entity.Book;
 import desertzero.booklogger.entity.BorrowedBook;
 import desertzero.booklogger.entity.BoughtBook;
+import desertzero.booklogger.entity.FutureBook;
 import desertzero.booklogger.entity.User;
 import desertzero.booklogger.repository.BorrowedBookRepository;
 import desertzero.booklogger.repository.BoughtBookRepository;
 import desertzero.booklogger.repository.FutureBookRepository;
 import desertzero.booklogger.repository.UserRepository;
+import desertzero.booklogger.service.dto.BookDTO;
 import desertzero.booklogger.service.dto.BorrowedBookDTO;
 import desertzero.booklogger.service.dto.BoughtBookDTO;
+import desertzero.booklogger.service.dto.FutureBookDTO;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class BookService {
@@ -57,7 +58,7 @@ public class BookService {
         borrowedBookRepository.save(book);
     }
 
-    public BoughtBook addBoughtBook(BoughtBookDTO dto) {
+    public void addBoughtBook(BoughtBookDTO dto) {
         BoughtBook book = new BoughtBook(
             getUserLoggedIn(),
             dto.name(),
@@ -68,7 +69,20 @@ public class BookService {
             dto.dateBought(),
             dto.boughtFrom()
         );
-        return boughtBookRepository.save(book);
+        boughtBookRepository.save(book);
+    }
+
+    public void addFutureBook(FutureBookDTO dto) {
+        FutureBook book = new FutureBook(
+            getUserLoggedIn(),
+            dto.name(),
+            dto.author(),
+            dto.coverUrl(),
+            dto.coverPublicId(),
+            dto.obtaining(),
+            dto.location()
+        );
+        futureBookRepository.save(book);
     }
 
     BorrowedBookDTO toBorrowedDto(BorrowedBook book) {
@@ -100,20 +114,45 @@ public class BookService {
         );
     }
 
-    public List<BorrowedBookDTO> getBorrowedBooks() {
-        Long userId = getUserLoggedIn().getUserId();
-        List<BorrowedBook> books = borrowedBookRepository
-            .findByUser(userId)
-            .orElse(List.of());
-        return books.stream().map(this::toBorrowedDto).toList();
+    FutureBookDTO toFutureDto(FutureBook book) {
+        return new FutureBookDTO(
+            book.getName(),
+            book.getAuthor(),
+            book.getCoverUrl(),
+            book.getCoverPublicId(),
+            book.getObtaining(),
+            book.getLocation()
+        );
     }
 
-    public List<BoughtBookDTO> getBoughtBooks() {
+    public List<BookDTO> getCurrentBooks() {
         Long userId = getUserLoggedIn().getUserId();
-        List<BoughtBook> books = boughtBookRepository
-            .findByUser(userId)
-            .orElse(List.of());
-        return books.stream().map(this::toBoughtDto).toList();
+        List<BookDTO> books = new ArrayList<>(borrowedBookRepository
+            .findByUser_userId(userId)
+            .orElse(List.of())
+            .stream()
+            .map(this::toBorrowedDto)
+            .map((book) -> (BookDTO) book)
+            .toList());
+        books.addAll(boughtBookRepository
+            .findByUser_userId(userId)
+            .orElse(List.of())
+            .stream()
+            .map(this::toBoughtDto)
+            .map((book) -> (BookDTO) book)
+            .toList()
+        );
+        return books;
+    }
+
+    public List<FutureBookDTO> getFutureBooks() {
+        Long userId = getUserLoggedIn().getUserId();
+        return futureBookRepository
+            .findByUser_userId(userId)
+            .orElse(List.of())
+            .stream()
+            .map(this::toFutureDto)
+            .toList();
     }
 
 }

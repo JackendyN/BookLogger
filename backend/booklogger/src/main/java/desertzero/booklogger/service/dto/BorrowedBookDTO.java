@@ -39,5 +39,5 @@ public record BorrowedBookDTO(
 
     @JsonProperty("borrowed-from")
     String borrowedFrom
-) {
+) implements BookDTO {
 }

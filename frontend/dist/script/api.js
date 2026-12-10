@@ -38,7 +38,7 @@ export const checkAuthentication = async () => {
     return response.ok;
 };
 export const addBookOnline = async (book, type) => {
-    delete book["book-id"];
+    delete book["book-id"]; // Omit given ID, online data assigns own
     let mapping = "";
     if (type === BookType.Current) {
         mapping = book.obtained === "borrowed" ? "borrowed" : "bought";
@@ -70,9 +70,27 @@ export const saveCoverOnline = async (imageFile) => {
             "X-XSRF-TOKEN": csrfToken,
         }
     });
+    // Maximum file size limit
+    if (response.status === 413) {
+        const message = await response.json();
+        alert(message.detail);
+    }
     if (!response.ok) {
         throw new Error('Image upload failed');
     }
     const imageInformation = await response.json();
     return imageInformation;
+};
+export const getBooksOnline = async (type) => {
+    try {
+        const response = await apiRequest("/api/book/get/" + type, {
+            method: "GET",
+            credentials: "include"
+        });
+        return response ? JSON.parse(response) : [];
+    }
+    catch (error) {
+        alert("Something went wrong. Please try again later.");
+        return [];
+    }
 };

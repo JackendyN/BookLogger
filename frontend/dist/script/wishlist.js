@@ -68,7 +68,8 @@ const renderBooks = (books) => {
         const listing = document.createElement("div");
         listing.className = "book-listing";
         if (book.cover) {
-            const coverUrl = await getCover(book.cover);
+            const isUser = sessionStorage.getItem("guest") === "false";
+            const coverUrl = isUser ? book.cover : await getCover(book.cover);
             if (coverUrl) {
                 listing.innerHTML += `
                         <img class="book-cover"
@@ -110,9 +111,9 @@ const renderBooks = (books) => {
         }));
     });
 };
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
     changeResetVisibility("hide");
-    bookArray = getFutureBooks();
+    bookArray = await getFutureBooks();
     renderBooks(bookArray);
 });
 document.getElementById("add-book")?.addEventListener("click", () => {

@@ -1,4 +1,4 @@
-import { BoughtBook, BorrowedBook, AnyBook } from "./bookinterfaces";
+import { BoughtBook, BorrowedBook, CurrentBook } from "./bookinterfaces";
 import { addBook, nextID, BookType } from "./storagemanager.js";
 import { hideInputs, showInputs } from "./bookform.js";
 import { saveCoverOnline } from "./api.js";
@@ -32,7 +32,7 @@ obtainSelect.addEventListener("change", () => {
 const bookForm = document.getElementById("book-form") as HTMLFormElement;
 bookForm?.addEventListener("submit", async (e: Event) => {
     e.preventDefault();
-    let newBook: AnyBook;
+    let newBook: CurrentBook;
     const formData = new FormData(bookForm);
     const bookInformation: { // TODO: Collapse into only needing newBook
         name: string | undefined,
@@ -88,7 +88,7 @@ bookForm?.addEventListener("submit", async (e: Event) => {
         }
 
         newBook = {
-            "book-id": nextID(0),
+            "book-id": await nextID(0),
             "book-name": bookInformation.name || "",
             "author-name": bookInformation.author || "",
             reading: bookInformation.isReading || false,
@@ -110,7 +110,7 @@ bookForm?.addEventListener("submit", async (e: Event) => {
         }
 
         newBook = {
-            "book-id": nextID(0),
+            "book-id": await nextID(0),
             "book-name": bookInformation.name || "",
             "author-name": bookInformation.author || "",
             reading: bookInformation.isReading || false,

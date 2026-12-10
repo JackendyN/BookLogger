@@ -9,6 +9,6 @@ import java.util.Optional;
 
 @NoRepositoryBean
 public interface BookRepository<T extends Book> extends JpaRepository<T, Long> {
-    Optional<List<T>> findByUser(Long userId);
+    Optional<List<T>> findByUser_userId(Long userId);
 }
 

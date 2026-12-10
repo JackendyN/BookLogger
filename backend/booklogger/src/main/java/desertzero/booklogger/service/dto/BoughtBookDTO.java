@@ -31,5 +31,5 @@ public record BoughtBookDTO(
 
     @JsonProperty("bought-from")
     String boughtFrom
-) {
+) implements BookDTO {
 }

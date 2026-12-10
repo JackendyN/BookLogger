@@ -25,16 +25,14 @@ public abstract class Book {
     @Column
     private String coverPublicId;
 
-    @Column(nullable = false)
-    private boolean reading;
+    protected Book(){}
 
-    public Book(User user, String name, String author, String coverUrl, String coverPublicId, boolean reading) {
+    public Book(User user, String name, String author, String coverUrl, String coverPublicId) {
         this.user = user;
         this.name = name;
         this.author = author;
         this.coverUrl = coverUrl;
         this.coverPublicId = coverPublicId;
-        this.reading = reading;
     }
 
     public Long getBookId() {
@@ -81,11 +79,4 @@ public abstract class Book {
         this.coverPublicId = coverPublicId;
     }
 
-    public boolean isReading() {
-        return reading;
-    }
-
-    public void setReading(boolean reading) {
-        this.reading = reading;
-    }
 }

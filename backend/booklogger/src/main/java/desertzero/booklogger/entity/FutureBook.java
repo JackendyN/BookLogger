@@ -14,8 +14,10 @@ public class FutureBook extends Book {
     @Column
     private String location;
 
-    public FutureBook(User user, String name, String author, String coverUrl, String coverPublicId, boolean reading, String obtaining, String location) {
-        super(user, name, author, coverUrl, coverPublicId, reading);
+    protected FutureBook() {}
+
+    public FutureBook(User user, String name, String author, String coverUrl, String coverPublicId, String obtaining, String location) {
+        super(user, name, author, coverUrl, coverPublicId);
         this.obtaining = obtaining;
         this.location = location;
     }

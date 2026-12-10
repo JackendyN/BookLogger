@@ -80,8 +80,9 @@ const renderBooks = (books: FutureBook[]) => {
     books.forEach(async (book) => {
         const listing = document.createElement("div");
         listing.className = "book-listing";
-        if (book.cover) {
-            const coverUrl = await getCover(book.cover);
+        if(book.cover) {
+            const isUser = sessionStorage.getItem("guest") === "false";
+            const coverUrl = isUser ? book.cover : await getCover(book.cover);
                 if (coverUrl) {
                     listing.innerHTML += `
                         <img class="book-cover"
@@ -127,9 +128,9 @@ const renderBooks = (books: FutureBook[]) => {
     });
 };
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
     changeResetVisibility("hide");
-    bookArray = getFutureBooks();
+    bookArray = await getFutureBooks();
     renderBooks(bookArray);
 });
 

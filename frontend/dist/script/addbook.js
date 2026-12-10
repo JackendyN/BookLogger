@@ -68,7 +68,7 @@ bookForm?.addEventListener("submit", async (e) => {
             bookInformation.borrowedFrom = borrowedFrom;
         }
         newBook = {
-            "book-id": nextID(0),
+            "book-id": await nextID(0),
             "book-name": bookInformation.name || "",
             "author-name": bookInformation.author || "",
             reading: bookInformation.isReading || false,
@@ -89,7 +89,7 @@ bookForm?.addEventListener("submit", async (e) => {
             bookInformation.boughtFrom = boughtFrom;
         }
         newBook = {
-            "book-id": nextID(0),
+            "book-id": await nextID(0),
             "book-name": bookInformation.name || "",
             "author-name": bookInformation.author || "",
             reading: bookInformation.isReading || false,

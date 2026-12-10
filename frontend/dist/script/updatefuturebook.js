@@ -6,7 +6,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     bookId = Number(params.get("id"));
     if (!bookId)
         errorRedirect();
-    const bookUpdating = getBookByID(bookId, BookType.Future);
+    const bookUpdating = await getBookByID(bookId, BookType.Future);
     if (!bookUpdating) {
         errorRedirect();
         return;
@@ -27,7 +27,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (bookUpdating.location) {
         locationField.value = bookUpdating.location;
     }
-    updateForm.addEventListener("submit", (e) => {
+    updateForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         const coverId = document.getElementById("cover").dataset.coverId;
         const updatedBook = {
@@ -38,7 +38,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             obtaining: bookUpdating.obtaining,
             location: locationField.value || "",
         };
-        if (updateFutureBook(bookId, updatedBook)) {
+        if (await updateFutureBook(bookId, updatedBook)) {
             alert(`${bookUpdating["book-name"]} has been updated.`);
             window.location.href = "wishlist.html";
         }
@@ -49,7 +49,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const removeButton = document.getElementById("remove-book");
     removeButton?.addEventListener("click", async () => {
         if (window.confirm("Are you SURE you want to remove this book?")) {
-            if (deleteFutureBook(bookId)) {
+            if (await deleteFutureBook(bookId)) {
                 if (bookUpdating.cover) {
                     if (await deleteCover(bookUpdating.cover)) {
                         console.log("Cover has also been deleted.");

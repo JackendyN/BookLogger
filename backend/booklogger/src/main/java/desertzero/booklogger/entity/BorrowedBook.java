@@ -11,6 +11,9 @@ import java.time.LocalDate;
 public class BorrowedBook extends Book {
 
     @Column(nullable = false)
+    private boolean reading;
+
+    @Column(nullable = false)
     private final String obtained = "borrowed";
 
     @Column(nullable = false)
@@ -28,13 +31,24 @@ public class BorrowedBook extends Book {
     @Column
     private String borrowedFrom;
 
+    protected BorrowedBook() {}
+
     public BorrowedBook(User user, String name, String author, String coverUrl, String coverPublicId, boolean reading, LocalDate dateBorrowed, LocalDate dateReturned, LocalDate dueDate, boolean returned, String borrowedFrom) {
-        super(user, name, author, coverUrl, coverPublicId, reading);
+        super(user, name, author, coverUrl, coverPublicId);
+        this.reading = reading;
         this.dateBorrowed = dateBorrowed;
         this.dateReturned = dateReturned;
         this.dueDate = dueDate;
         this.returned = returned;
         this.borrowedFrom = borrowedFrom;
+    }
+
+    public boolean isReading() {
+        return reading;
+    }
+
+    public void setReading(boolean reading) {
+        this.reading = reading;
     }
 
     public LocalDate getDateBorrowed() {

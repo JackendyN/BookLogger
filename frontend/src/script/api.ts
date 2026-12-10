@@ -1,4 +1,4 @@
-import { AnyBook, FutureBook, OnlineCover } from "./bookinterfaces.js";
+import { CurrentBook, FutureBook, OnlineCover } from "./bookinterfaces.js";
 import { BookType } from "./storagemanager.js";
 
 let csrfToken: string = "";
@@ -51,11 +51,11 @@ export const checkAuthentication = async (): Promise<boolean | null> => {
     return response.ok;
 }
 
-export const addBookOnline = async (book: AnyBook | FutureBook, type: BookType) => {
-    delete (book as {"book-id"?: number})["book-id"];
+export const addBookOnline = async (book: CurrentBook | FutureBook, type: BookType) => {
+    delete (book as {"book-id"?: number})["book-id"]; // Omit given ID, online data assigns own
     let mapping = "";
     if(type === BookType.Current) {
-        mapping = (book as AnyBook).obtained === "borrowed" ? "borrowed" : "bought";
+        mapping = (book as CurrentBook).obtained === "borrowed" ? "borrowed" : "bought";
     } else {
         mapping = "future"
     }
@@ -89,6 +89,12 @@ export const saveCoverOnline = async (imageFile: File): Promise<OnlineCover> => 
         }
     );
 
+    // Maximum file size limit
+    if (response.status === 413) {
+        const message = await response.json();
+        alert(message.detail);
+    }
+
     if (!response.ok) {
         throw new Error('Image upload failed');
     }
@@ -96,3 +102,21 @@ export const saveCoverOnline = async (imageFile: File): Promise<OnlineCover> => 
     return imageInformation;
 
 }
+
+export const getBooksOnline = async (type: string): Promise<CurrentBook[] | FutureBook[]> => {
+    try {
+
+        const response = await apiRequest("/api/book/get/" + type, {
+            method: "GET",
+            credentials: "include"
+        });
+        
+        return response ? JSON.parse(response) : [];
+
+    } catch(error) {
+        alert("Something went wrong. Please try again later.");
+        return [];
+    }
+}
+
+

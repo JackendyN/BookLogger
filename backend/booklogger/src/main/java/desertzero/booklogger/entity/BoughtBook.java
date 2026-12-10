@@ -11,6 +11,9 @@ import java.time.LocalDate;
 public class BoughtBook extends Book {
 
     @Column(nullable = false)
+    private boolean reading;
+
+    @Column(nullable = false)
     private final String obtained = "bought";
 
     @Column(nullable = false)
@@ -19,10 +22,21 @@ public class BoughtBook extends Book {
     @Column
     private String boughtFrom;
 
+    protected BoughtBook() {}
+
     public BoughtBook(User user, String name, String author, String coverUrl, String coverPublicId, boolean reading, LocalDate dateBought, String boughtFrom) {
-        super(user, name, author, coverUrl, coverPublicId, reading);
+        super(user, name, author, coverUrl, coverPublicId);
+        this.reading = reading;
         this.dateBought = dateBought;
         this.boughtFrom = boughtFrom;
+    }
+
+    public boolean isReading() {
+        return reading;
+    }
+
+    public void setReading(boolean reading) {
+        this.reading = reading;
     }
 
     public String getObtained() {

@@ -1,5 +1,4 @@
 import { saveCover, deleteCover } from "./coverstorage.js";
-import { checkAuthentication } from "./api.js";
 
 export const hideInputs = (elements: HTMLLabelElement[]): void => {
     elements.forEach((element) => {
@@ -22,15 +21,6 @@ export const showInputs = (elements: HTMLLabelElement[]): void => {
         }
     });
 }
-
-document.addEventListener("DOMContentLoaded", async () => {
-    if(sessionStorage.getItem("guest") === "false") {
-        const authenticated = await checkAuthentication();
-        if(!authenticated) {
-            window.location.href = "index.html";
-        }
-    }
-})
 
 const isUser = sessionStorage.getItem("guest") === "false";
 const imageInput = document.getElementById("cover") as HTMLInputElement;
