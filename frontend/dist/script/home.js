@@ -4,6 +4,10 @@ import { getCover } from "./coverstorage.js";
 const logOutButton = document.getElementById("log-out");
 logOutButton?.addEventListener("click", async (e) => {
     e.preventDefault();
+    if (sessionStorage.getItem("guest") === "true") {
+        window.location.href = "index.html";
+        return;
+    }
     try {
         await apiRequest("/api/auth/logout", {
             method: "POST",
@@ -15,7 +19,7 @@ logOutButton?.addEventListener("click", async (e) => {
     }
 });
 if (logOutButton && sessionStorage.getItem("guest") === "true") {
-    logOutButton.style.display = "none";
+    logOutButton.innerText = "Back to Login";
 }
 document.getElementById("view-books")?.addEventListener("click", () => {
     window.location.href = "books.html";

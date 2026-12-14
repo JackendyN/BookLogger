@@ -2,13 +2,15 @@ import { getBookByID, updateBook, deleteBook, BookType } from "./storagemanager.
 import { getCover, deleteCover } from "./coverstorage.js";
 import { hideInputs, showInputs } from "./bookform.js";
 import { CurrentBook } from "./bookinterfaces.js";
+import { saveCoverOnline } from "./api.js";
 
 let bookId: number;
 document.addEventListener("DOMContentLoaded", async () => {
     const params = new URLSearchParams(window.location.search);
     bookId = Number(params.get("id"));
-    if(!bookId) errorRedirect();
-    const bookUpdating = await getBookByID(bookId, BookType.Current) as CurrentBook;
+    const type = String(params.get("type"));
+    if(!bookId || !type) errorRedirect();
+    const bookUpdating = await getBookByID(bookId, type) as CurrentBook;
     if(!bookUpdating) {
         errorRedirect();
         return;
@@ -24,7 +26,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     authorField.value = bookUpdating["author-name"];
     readingCheck.checked = bookUpdating.reading;
     if(bookUpdating.cover) {
-        const coverUrl = await getCover(bookUpdating.cover);
+        const isUser = sessionStorage.getItem("guest") === "false";
+        const coverUrl = isUser ? bookUpdating.cover : await getCover(bookUpdating.cover);
         coverPreview.src = coverUrl || "";
     }
 
@@ -43,7 +46,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             const dateBoughtField = document.getElementById("date-bought") as HTMLInputElement;
             const boughtFromField = document.getElementById("bought-from") as HTMLInputElement;
-            dateBoughtField.valueAsDate = bookUpdating["date-bought"];
+            dateBoughtField.valueAsDate = new Date(bookUpdating["date-bought"]);
             if(bookUpdating["bought-from"]) {
                 boughtFromField.value = bookUpdating["bought-from"];
             }
@@ -60,12 +63,12 @@ document.addEventListener("DOMContentLoaded", async () => {
             const dateReturnedField = document.getElementById("date-returned") as HTMLInputElement;
             const borrowedFromField = document.getElementById("borrowed-from") as HTMLInputElement;
             returnedField.checked = bookUpdating.returned;
-            dateBorrowedField.valueAsDate = bookUpdating["date-borrowed"];
+            dateBorrowedField.valueAsDate = new Date(bookUpdating["date-borrowed"]);
             if(bookUpdating["date-returned"]) {
-                dateReturnedField.valueAsDate = bookUpdating["date-returned"];
+                dateReturnedField.valueAsDate = new Date(bookUpdating["date-returned"]);
             }
             if(bookUpdating["date-due"]) {
-                dateDueField.valueAsDate = bookUpdating["date-due"];
+                dateDueField.valueAsDate = new Date(bookUpdating["date-due"]);
             }
             if(bookUpdating["borrowed-from"]) {
                 borrowedFromField.value = bookUpdating["borrowed-from"];
@@ -76,9 +79,20 @@ document.addEventListener("DOMContentLoaded", async () => {
     updateForm.addEventListener("submit", async (e: Event) => {
         e.preventDefault();
         let updatedBook: CurrentBook;
-        const coverId = (
-            document.getElementById("cover") as HTMLInputElement
-        ).dataset.coverId;
+        const isUser = sessionStorage.getItem("guest") === "false";
+        const coverInput = document.getElementById("cover") as HTMLInputElement;
+        let cover;
+        let coverPublicId;
+        if(isUser) {
+            const imageFile = coverInput.files?.[0];
+            if(imageFile) {
+                const onlineImage = await saveCoverOnline(imageFile);
+                cover = onlineImage.url;
+                coverPublicId = onlineImage["cover-public-id"];
+            }
+        } else {
+            cover = coverInput.dataset.coverId;
+        }
 
         if(bookUpdating?.obtained === "bought") {
             updatedBook = {
@@ -86,7 +100,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                 "book-name": nameField.value,
                 "author-name": authorField.value,
                 reading: readingCheck.checked,
-                cover: coverId || bookUpdating.cover,
+                cover: cover || bookUpdating.cover,
+                "cover-public-id": coverPublicId,
                 obtained: "bought",
                 "date-bought": new Date((document.getElementById("date-bought") as HTMLInputElement).value),
                 "bought-from": (document.getElementById("bought-from") as HTMLInputElement).value || "",
@@ -97,7 +112,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                 "book-name": nameField.value,
                 "author-name": authorField.value,
                 reading: readingCheck.checked,
-                cover: coverId || bookUpdating.cover,
+                cover: cover || bookUpdating.cover,
+                "cover-public-id": coverPublicId,
                 obtained: "borrowed",
                 "date-borrowed": new Date((document.getElementById("date-borrowed") as HTMLInputElement).value),
                 returned: (document.getElementById("returned") as HTMLInputElement).checked,
@@ -107,8 +123,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             }
         }
 
-        if(await updateBook(bookId, updatedBook)) {
-            alert(`${bookUpdating["book-name"]} has been updated.`);
+        if(await updateBook(bookId, updatedBook, type)) {
             window.location.href = "books.html";
         } else {
             alert("Something went wrong. Please try again.")

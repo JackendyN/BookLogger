@@ -38,7 +38,6 @@ export const checkAuthentication = async () => {
     return response.ok;
 };
 export const addBookOnline = async (book, type) => {
-    delete book["book-id"]; // Omit given ID, online data assigns own
     let mapping = "";
     if (type === BookType.Current) {
         mapping = book.obtained === "borrowed" ? "borrowed" : "bought";
@@ -47,7 +46,7 @@ export const addBookOnline = async (book, type) => {
         mapping = "future";
     }
     try {
-        const response = await apiRequest("/api/book/add/" + mapping, {
+        const response = await apiRequest("/api/book/" + mapping, {
             method: "POST",
             credentials: "include",
             body: JSON.stringify(book)
@@ -83,7 +82,7 @@ export const saveCoverOnline = async (imageFile) => {
 };
 export const getBooksOnline = async (type) => {
     try {
-        const response = await apiRequest("/api/book/get/" + type, {
+        const response = await apiRequest("/api/book/" + type, {
             method: "GET",
             credentials: "include"
         });
@@ -92,5 +91,34 @@ export const getBooksOnline = async (type) => {
     catch (error) {
         alert("Something went wrong. Please try again later.");
         return [];
+    }
+};
+export const getBookByIDOnline = async (givenID, type) => {
+    try {
+        const response = await apiRequest(`/api/book/${type}/id`, {
+            method: "POST",
+            credentials: "include",
+            body: JSON.stringify(givenID)
+        });
+        return response ? JSON.parse(response) : null;
+    }
+    catch (error) {
+        alert(error);
+        return null;
+    }
+};
+export const updateBookOnline = async (id, updatedBook, type) => {
+    try {
+        const response = await apiRequest("/api/book/" + type, {
+            method: "PUT",
+            credentials: "include",
+            body: JSON.stringify(updatedBook)
+        });
+        alert(response);
+        return true;
+    }
+    catch (error) {
+        alert(error);
+        return false;
     }
 };

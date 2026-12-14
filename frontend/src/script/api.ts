@@ -52,7 +52,6 @@ export const checkAuthentication = async (): Promise<boolean | null> => {
 }
 
 export const addBookOnline = async (book: CurrentBook | FutureBook, type: BookType) => {
-    delete (book as {"book-id"?: number})["book-id"]; // Omit given ID, online data assigns own
     let mapping = "";
     if(type === BookType.Current) {
         mapping = (book as CurrentBook).obtained === "borrowed" ? "borrowed" : "bought";
@@ -61,7 +60,7 @@ export const addBookOnline = async (book: CurrentBook | FutureBook, type: BookTy
     }
 
     try {
-        const response = await apiRequest("/api/book/add/" + mapping, {
+        const response = await apiRequest("/api/book/" + mapping, {
             method: "POST",
             credentials: "include",
             body: JSON.stringify(book)
@@ -105,8 +104,7 @@ export const saveCoverOnline = async (imageFile: File): Promise<OnlineCover> => 
 
 export const getBooksOnline = async (type: string): Promise<CurrentBook[] | FutureBook[]> => {
     try {
-
-        const response = await apiRequest("/api/book/get/" + type, {
+        const response = await apiRequest("/api/book/" + type, {
             method: "GET",
             credentials: "include"
         });
@@ -119,4 +117,37 @@ export const getBooksOnline = async (type: string): Promise<CurrentBook[] | Futu
     }
 }
 
+export const getBookByIDOnline = async (givenID: number, type: string) : Promise<CurrentBook | FutureBook | null> => {
+    try {
+        const response = await apiRequest(`/api/book/${type}/id`, {
+            method: "POST",
+            credentials: "include",
+            body: JSON.stringify(givenID)
+        });
+        
+        return response ? JSON.parse(response) : null;
 
+    } catch(error) {
+        alert(error);
+        return null;
+    }
+}
+
+export const updateBookOnline = async (id: Number, updatedBook: CurrentBook | FutureBook, type: string): Promise<boolean> => {
+
+    try {
+        const response = await apiRequest("/api/book/" + type, {
+            method: "PUT",
+            credentials: "include",
+            body: JSON.stringify(updatedBook)
+        });
+
+        alert(response);
+        return true;
+
+    } catch(error) {
+        alert(error);
+        return false;
+    }
+
+}

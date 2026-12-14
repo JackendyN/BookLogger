@@ -1,5 +1,5 @@
 import {  CurrentBook, FutureBook } from "./bookinterfaces";
-import { addBookOnline, checkAuthentication, getBooksOnline } from "./api.js";
+import { addBookOnline, checkAuthentication, getBookByIDOnline, getBooksOnline, updateBookOnline } from "./api.js";
 
 export enum BookType {
     Current,
@@ -40,7 +40,6 @@ export const addBook = async (book: CurrentBook | FutureBook, type: BookType) =>
 export const getBooks = async (): Promise<CurrentBook[]> => {
     if(isUser) {
         const books = await getBooksOnline("current");
-        console.log(JSON.stringify(books));
         return books as CurrentBook[];
     }
 
@@ -70,7 +69,6 @@ export const getBooks = async (): Promise<CurrentBook[]> => {
 export const getFutureBooks = async (): Promise<FutureBook[]> => {
     if(isUser) {
         const books = await getBooksOnline("future");
-        console.log(JSON.stringify(books));
         return books as FutureBook[];
     }
 
@@ -80,14 +78,22 @@ export const getFutureBooks = async (): Promise<FutureBook[]> => {
     return parsedBooks;
 }
 
-export const getBookByID = async (givenID: Number, type: BookType) => {
-    const books = type === BookType.Current ? await getBooks() : await getFutureBooks();
+export const getBookByID = async (givenID: number, type: string) => {
+    if(isUser) {
+        return await getBookByIDOnline(givenID, type);
+    }
+    
+    const books = type === "borrowed" || type === "bought" ? await getBooks() : await getFutureBooks();
     const foundBook = books.find((book) => book["book-id"] === givenID);
     if(!foundBook) return undefined;
     return foundBook;
 }
 
-export const updateBook = async (id: Number, updatedBook: CurrentBook): Promise<boolean> => {
+export const updateBook = async (id: Number, updatedBook: CurrentBook, type: string): Promise<boolean> => {
+    if(isUser) {
+        return await updateBookOnline(id, updatedBook, type);
+    }
+
     const bookArray = await getBooks();
     const currentBook = bookArray.find((book) => book["book-id"] === id);
     if(!currentBook) return false;
@@ -95,10 +101,15 @@ export const updateBook = async (id: Number, updatedBook: CurrentBook): Promise<
     if(currentBookIndex === -1) return false;
     bookArray.splice(currentBookIndex, 1, updatedBook);
     localStorage.setItem("local-books", JSON.stringify(bookArray));
+    alert(`${updatedBook["book-name"]} has been updated.`);
     return true;
 }
 
 export const updateFutureBook = async (id: Number, updatedBook: FutureBook): Promise<boolean> => {
+    if(isUser) {
+        return await updateBookOnline(id, updatedBook, "future");
+    }
+
     const bookArray = await getFutureBooks();
     const currentBook = bookArray.find((book) => book["book-id"] === id);
     if(!currentBook) return false;
@@ -106,6 +117,7 @@ export const updateFutureBook = async (id: Number, updatedBook: FutureBook): Pro
     if(currentBookIndex === -1) return false;
     bookArray.splice(currentBookIndex, 1, updatedBook);
     localStorage.setItem("future-local-books", JSON.stringify(bookArray));
+    alert(`${updatedBook["book-name"]} has been updated.`);
     return true;
 }
 

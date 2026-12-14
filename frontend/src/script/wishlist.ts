@@ -122,7 +122,7 @@ const renderBooks = (books: FutureBook[]) => {
         );
         bookCovers.forEach((cover) =>
             cover.addEventListener("click", () => {
-                window.location.href = `updatefuturebook.html?id=${book["book-id"]}`;
+                window.location.href = `updatefuturebook.html?id=${book["book-id"]}&type=future`;
             })
         );
     });

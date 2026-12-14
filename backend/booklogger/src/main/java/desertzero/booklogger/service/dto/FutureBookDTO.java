@@ -4,6 +4,11 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotNull;
 
 public record FutureBookDTO(
+
+    @NotNull
+    @JsonProperty("book-id")
+    Long bookId,
+
     @NotNull
     @JsonProperty("book-name")
     String name,

@@ -1,12 +1,14 @@
-import { getBookByID, updateFutureBook, deleteFutureBook, BookType } from "./storagemanager.js";
+import { getBookByID, updateFutureBook, deleteFutureBook } from "./storagemanager.js";
 import { getCover, deleteCover } from "./coverstorage.js";
+import { saveCoverOnline } from "./api.js";
 let bookId;
 document.addEventListener("DOMContentLoaded", async () => {
     const params = new URLSearchParams(window.location.search);
     bookId = Number(params.get("id"));
-    if (!bookId)
+    const type = String(params.get("type"));
+    if (!bookId || !type)
         errorRedirect();
-    const bookUpdating = await getBookByID(bookId, BookType.Future);
+    const bookUpdating = await getBookByID(bookId, type);
     if (!bookUpdating) {
         errorRedirect();
         return;
@@ -21,7 +23,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     nameField.value = bookUpdating["book-name"];
     authorField.value = bookUpdating["author-name"];
     if (bookUpdating.cover) {
-        const coverUrl = await getCover(bookUpdating.cover);
+        const isUser = sessionStorage.getItem("guest") === "false";
+        const coverUrl = isUser ? bookUpdating.cover : await getCover(bookUpdating.cover);
         coverPreview.src = coverUrl || "";
     }
     if (bookUpdating.location) {
@@ -29,17 +32,31 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     updateForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const coverId = document.getElementById("cover").dataset.coverId;
+        const isUser = sessionStorage.getItem("guest") === "false";
+        const coverInput = document.getElementById("cover");
+        let cover;
+        let coverPublicId;
+        if (isUser) {
+            const imageFile = coverInput.files?.[0];
+            if (imageFile) {
+                const onlineImage = await saveCoverOnline(imageFile);
+                cover = onlineImage.url;
+                coverPublicId = onlineImage["cover-public-id"];
+            }
+        }
+        else {
+            cover = coverInput.dataset.coverId;
+        }
         const updatedBook = {
             "book-id": bookId,
             "book-name": nameField.value,
             "author-name": authorField.value,
-            cover: coverId || bookUpdating.cover,
+            cover: cover || bookUpdating.cover,
+            "cover-public-id": coverPublicId,
             obtaining: bookUpdating.obtaining,
             location: locationField.value || "",
         };
         if (await updateFutureBook(bookId, updatedBook)) {
-            alert(`${bookUpdating["book-name"]} has been updated.`);
             window.location.href = "wishlist.html";
         }
         else {

@@ -230,7 +230,7 @@ const renderBooks = async (books: CurrentBook[]) => {
         bookContainer.appendChild(listing);
         Array.from(listing.querySelectorAll(".book-cover, .book-name"))
             .forEach((cover) => cover.addEventListener("click", () => {
-                window.location.href = `updatebook.html?id=${book["book-id"]}`;
+                window.location.href = `updatebook.html?id=${book["book-id"]}&type=${book.obtained}`;
             }));
     }
 };

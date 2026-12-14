@@ -1,4 +1,4 @@
-import { addBookOnline, checkAuthentication, getBooksOnline } from "./api.js";
+import { addBookOnline, checkAuthentication, getBookByIDOnline, getBooksOnline, updateBookOnline } from "./api.js";
 export var BookType;
 (function (BookType) {
     BookType[BookType["Current"] = 0] = "Current";
@@ -35,7 +35,6 @@ export const addBook = async (book, type) => {
 export const getBooks = async () => {
     if (isUser) {
         const books = await getBooksOnline("current");
-        console.log(JSON.stringify(books));
         return books;
     }
     const books = localStorage.getItem("local-books");
@@ -62,7 +61,6 @@ export const getBooks = async () => {
 export const getFutureBooks = async () => {
     if (isUser) {
         const books = await getBooksOnline("future");
-        console.log(JSON.stringify(books));
         return books;
     }
     const books = localStorage.getItem("future-local-books");
@@ -72,13 +70,19 @@ export const getFutureBooks = async () => {
     return parsedBooks;
 };
 export const getBookByID = async (givenID, type) => {
-    const books = type === BookType.Current ? await getBooks() : await getFutureBooks();
+    if (isUser) {
+        return await getBookByIDOnline(givenID, type);
+    }
+    const books = type === "borrowed" || type === "bought" ? await getBooks() : await getFutureBooks();
     const foundBook = books.find((book) => book["book-id"] === givenID);
     if (!foundBook)
         return undefined;
     return foundBook;
 };
-export const updateBook = async (id, updatedBook) => {
+export const updateBook = async (id, updatedBook, type) => {
+    if (isUser) {
+        return await updateBookOnline(id, updatedBook, type);
+    }
     const bookArray = await getBooks();
     const currentBook = bookArray.find((book) => book["book-id"] === id);
     if (!currentBook)
@@ -88,9 +92,13 @@ export const updateBook = async (id, updatedBook) => {
         return false;
     bookArray.splice(currentBookIndex, 1, updatedBook);
     localStorage.setItem("local-books", JSON.stringify(bookArray));
+    alert(`${updatedBook["book-name"]} has been updated.`);
     return true;
 };
 export const updateFutureBook = async (id, updatedBook) => {
+    if (isUser) {
+        return await updateBookOnline(id, updatedBook, "future");
+    }
     const bookArray = await getFutureBooks();
     const currentBook = bookArray.find((book) => book["book-id"] === id);
     if (!currentBook)
@@ -100,6 +108,7 @@ export const updateFutureBook = async (id, updatedBook) => {
         return false;
     bookArray.splice(currentBookIndex, 1, updatedBook);
     localStorage.setItem("future-local-books", JSON.stringify(bookArray));
+    alert(`${updatedBook["book-name"]} has been updated.`);
     return true;
 };
 export const deleteBook = async (id) => {

@@ -58,10 +58,12 @@ bookForm?.addEventListener("submit", async (e: Event) => {
     const coverInput = document.getElementById("cover") as HTMLInputElement;
     if(isUser) {
         const imageFile = coverInput.files?.[0];
-        if(!imageFile) return;
-        const onlineImage = await saveCoverOnline(imageFile);
-        bookInformation.cover = onlineImage.url;
-        bookInformation.coverPublicId = onlineImage["cover-public-id"];
+        if(imageFile) {
+            const onlineImage = await saveCoverOnline(imageFile);
+            bookInformation.cover = onlineImage.url;
+            bookInformation.coverPublicId = onlineImage["cover-public-id"];
+        }
+    
 
     } else {
         const coverId = coverInput.dataset.coverId;

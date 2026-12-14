@@ -107,7 +107,7 @@ const renderBooks = (books) => {
         bookContainer.appendChild(listing);
         const bookCovers = Array.from(listing.querySelectorAll(".book-cover, .book-name"));
         bookCovers.forEach((cover) => cover.addEventListener("click", () => {
-            window.location.href = `updatefuturebook.html?id=${book["book-id"]}`;
+            window.location.href = `updatefuturebook.html?id=${book["book-id"]}&type=future`;
         }));
     });
 };

@@ -8,6 +8,10 @@ import java.time.LocalDate;
 public record BoughtBookDTO(
 
     @NotNull
+    @JsonProperty("book-id")
+    Long bookId,
+
+    @NotNull
     @JsonProperty("book-name")
     String name,
 
