@@ -3,9 +3,8 @@ package desertzero.booklogger.service;
 import desertzero.booklogger.entity.*;
 import desertzero.booklogger.repository.*;
 import desertzero.booklogger.service.dto.*;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -157,6 +156,34 @@ public class BookService {
         book.setObtaining(updatedBookDto.obtaining());
         book.setLocation(updatedBookDto.location());
         futureBookRepository.save(book);
+    }
+
+    @Transactional
+    public void deleteBook(DeleteRequest deleteRequest) {
+        BookRepository repository = switch (deleteRequest.type()) {
+            case "borrowed" -> borrowedBookRepository;
+            case "bought" -> boughtBookRepository;
+            default -> futureBookRepository;
+        };
+
+        Book book = (Book) repository.findByBookIdAndUser_UserId(
+            deleteRequest.bookId(), userService.getUserLoggedIn().getUserId()
+        ).orElse(null);
+
+        long count = repository
+            .deleteByBookIdAndUser_UserId(
+                deleteRequest.bookId(), userService.getUserLoggedIn().getUserId()
+            );
+        if(count < 1) {
+            throw new IllegalArgumentException("Book could not be deleted");
+        }
+
+        if(book != null && book.getCoverPublicId() != null) {
+            try {
+                coverService.deleteCover(book.getCoverPublicId());
+            } catch (IOException ignored) {}
+        }
+
     }
 
 }

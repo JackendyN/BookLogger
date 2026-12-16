@@ -76,7 +76,6 @@ document.addEventListener("DOMContentLoaded", async () => {
                         console.log("Cover could not be deleted.")
                     }
                 }
-                alert(`${bookUpdating["book-name"]} has been removed.`);
                 window.location.href = "wishlist.html";
             } else {
                 alert("Something went wrong. The book was not deleted.")

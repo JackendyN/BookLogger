@@ -1,5 +1,5 @@
 import {  CurrentBook, FutureBook } from "./bookinterfaces";
-import { addBookOnline, checkAuthentication, getBookByIDOnline, getBooksOnline, updateBookOnline } from "./api.js";
+import { addBookOnline, checkAuthentication, deleteBookOnline, getBookByIDOnline, getBooksOnline, updateBookOnline } from "./api.js";
 
 export enum BookType {
     Current,
@@ -89,7 +89,7 @@ export const getBookByID = async (givenID: number, type: string) => {
     return foundBook;
 }
 
-export const updateBook = async (id: Number, updatedBook: CurrentBook, type: string): Promise<boolean> => {
+export const updateBook = async (id: number, updatedBook: CurrentBook, type: string): Promise<boolean> => {
     if(isUser) {
         return await updateBookOnline(id, updatedBook, type);
     }
@@ -105,7 +105,7 @@ export const updateBook = async (id: Number, updatedBook: CurrentBook, type: str
     return true;
 }
 
-export const updateFutureBook = async (id: Number, updatedBook: FutureBook): Promise<boolean> => {
+export const updateFutureBook = async (id: number, updatedBook: FutureBook): Promise<boolean> => {
     if(isUser) {
         return await updateBookOnline(id, updatedBook, "future");
     }
@@ -121,7 +121,11 @@ export const updateFutureBook = async (id: Number, updatedBook: FutureBook): Pro
     return true;
 }
 
-export const deleteBook = async (id: Number): Promise<boolean> => {
+export const deleteBook = async (id: number, type: string): Promise<boolean> => {
+    if(isUser) {
+        return await deleteBookOnline(id, type);
+    }
+
     const bookArray = await getBooks();
     const currentBook = bookArray.find((book) => book["book-id"] === id);
     if(!currentBook) return false;
@@ -129,10 +133,15 @@ export const deleteBook = async (id: Number): Promise<boolean> => {
     if(currentBookIndex === -1) return false;
     bookArray.splice(currentBookIndex, 1);
     localStorage.setItem("local-books", JSON.stringify(bookArray));
+    alert(`${currentBook["book-name"]} has been removed.`);
     return true;
 }
 
-export const deleteFutureBook = async (id: Number): Promise<boolean> => {
+export const deleteFutureBook = async (id: number): Promise<boolean> => {
+    if(isUser) {
+        return await deleteBookOnline(id, "future");
+    }
+    
     const bookArray = await getFutureBooks();
     const currentBook = bookArray.find((book) => book["book-id"] === id);
     if(!currentBook) return false;
@@ -140,5 +149,6 @@ export const deleteFutureBook = async (id: Number): Promise<boolean> => {
     if(currentBookIndex === -1) return false;
     bookArray.splice(currentBookIndex, 1);
     localStorage.setItem("future-local-books", JSON.stringify(bookArray));
+    alert(`${currentBook["book-name"]} has been removed.`);
     return true;
 }

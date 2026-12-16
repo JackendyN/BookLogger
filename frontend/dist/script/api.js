@@ -122,3 +122,20 @@ export const updateBookOnline = async (id, updatedBook, type) => {
         return false;
     }
 };
+export const deleteBookOnline = async (id, type) => {
+    try {
+        const response = await apiRequest("/api/book/delete", {
+            method: "DELETE",
+            body: JSON.stringify({
+                bookId: id,
+                type: type
+            })
+        });
+        alert(response);
+        return true;
+    }
+    catch (error) {
+        alert(error);
+        return false;
+    }
+};

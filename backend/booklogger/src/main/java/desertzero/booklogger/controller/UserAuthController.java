@@ -99,7 +99,6 @@ public class UserAuthController {
     @GetMapping("/csrf")
     public ResponseEntity<String> csrf(
         org.springframework.security.web.csrf.CsrfToken token) {
-        token.getToken();
         return ResponseEntity.ok(token.getToken());
     }
 

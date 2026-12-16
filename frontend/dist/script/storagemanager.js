@@ -1,4 +1,4 @@
-import { addBookOnline, checkAuthentication, getBookByIDOnline, getBooksOnline, updateBookOnline } from "./api.js";
+import { addBookOnline, checkAuthentication, deleteBookOnline, getBookByIDOnline, getBooksOnline, updateBookOnline } from "./api.js";
 export var BookType;
 (function (BookType) {
     BookType[BookType["Current"] = 0] = "Current";
@@ -111,7 +111,10 @@ export const updateFutureBook = async (id, updatedBook) => {
     alert(`${updatedBook["book-name"]} has been updated.`);
     return true;
 };
-export const deleteBook = async (id) => {
+export const deleteBook = async (id, type) => {
+    if (isUser) {
+        return await deleteBookOnline(id, type);
+    }
     const bookArray = await getBooks();
     const currentBook = bookArray.find((book) => book["book-id"] === id);
     if (!currentBook)
@@ -121,9 +124,13 @@ export const deleteBook = async (id) => {
         return false;
     bookArray.splice(currentBookIndex, 1);
     localStorage.setItem("local-books", JSON.stringify(bookArray));
+    alert(`${currentBook["book-name"]} has been removed.`);
     return true;
 };
 export const deleteFutureBook = async (id) => {
+    if (isUser) {
+        return await deleteBookOnline(id, "future");
+    }
     const bookArray = await getFutureBooks();
     const currentBook = bookArray.find((book) => book["book-id"] === id);
     if (!currentBook)
@@ -133,5 +140,6 @@ export const deleteFutureBook = async (id) => {
         return false;
     bookArray.splice(currentBookIndex, 1);
     localStorage.setItem("future-local-books", JSON.stringify(bookArray));
+    alert(`${currentBook["book-name"]} has been removed.`);
     return true;
 };

@@ -21,16 +21,23 @@ export const showInputs = (elements) => {
 };
 const isUser = sessionStorage.getItem("guest") === "false";
 const imageInput = document.getElementById("cover");
+const imagePreview = document.getElementById("cover-preview");
 imageInput?.addEventListener("change", async () => {
     const imageFile = imageInput.files?.[0];
     if (!imageFile)
         return;
     if (!imageFile.type.startsWith("image/")) {
         imageInput.value = "";
+        imagePreview.src = "";
         alert("Please select an image.");
         return;
     }
-    const imagePreview = document.getElementById("cover-preview");
+    if (Math.round((imageFile.size / 1024)) > 100) {
+        imageInput.value = "";
+        imagePreview.src = "";
+        alert("The image is too large.");
+        return;
+    }
     if (!imagePreview)
         return;
     imagePreview.src = URL.createObjectURL(imageFile);

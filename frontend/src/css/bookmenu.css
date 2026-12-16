@@ -148,7 +148,7 @@ p {
     text-align: center;
 }
 
-#add-book {
+#add-book, #download {
     display: block;
     margin-left: auto;
     margin-right: auto;
@@ -164,7 +164,7 @@ p {
     font-size: 17px;
 }
 
-#add-book:hover {
+#add-book:hover, #download:hover {
     background-color: #24326e;
     cursor: pointer;
 }

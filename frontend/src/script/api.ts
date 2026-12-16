@@ -133,7 +133,7 @@ export const getBookByIDOnline = async (givenID: number, type: string) : Promise
     }
 }
 
-export const updateBookOnline = async (id: Number, updatedBook: CurrentBook | FutureBook, type: string): Promise<boolean> => {
+export const updateBookOnline = async (id: number, updatedBook: CurrentBook | FutureBook, type: string): Promise<boolean> => {
 
     try {
         const response = await apiRequest("/api/book/" + type, {
@@ -142,6 +142,26 @@ export const updateBookOnline = async (id: Number, updatedBook: CurrentBook | Fu
             body: JSON.stringify(updatedBook)
         });
 
+        alert(response);
+        return true;
+
+    } catch(error) {
+        alert(error);
+        return false;
+    }
+
+}
+
+export const deleteBookOnline = async (id: number, type: string): Promise<boolean> => {
+
+    try {
+        const response = await apiRequest("/api/book/delete", {
+            method: "DELETE",
+            body: JSON.stringify({
+                bookId: id,
+                type: type
+            })
+        });
         alert(response);
         return true;
 

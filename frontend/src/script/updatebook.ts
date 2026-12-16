@@ -134,7 +134,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const removeButton = document.getElementById("remove-book");
     removeButton?.addEventListener("click", async () => {
         if(window.confirm("Are you SURE you want to remove this book?")) {
-            if(await deleteBook(bookId)) {
+            if(await deleteBook(bookId, type)) {
                 if(bookUpdating.cover) {
                     if(await deleteCover(bookUpdating.cover)) {
                         console.log("Cover has also been deleted.")
@@ -142,7 +142,6 @@ document.addEventListener("DOMContentLoaded", async () => {
                         console.log("Cover could not be deleted.")
                     }
                 }
-                alert(`${bookUpdating["book-name"]} has been removed.`);
                 window.location.href = "books.html";
             } else {
                 alert("Something went wrong. The book was not deleted.")

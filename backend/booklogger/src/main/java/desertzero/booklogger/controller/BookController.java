@@ -1,10 +1,7 @@
 package desertzero.booklogger.controller;
 
 import desertzero.booklogger.service.BookService;
-import desertzero.booklogger.service.dto.BookDTO;
-import desertzero.booklogger.service.dto.BorrowedBookDTO;
-import desertzero.booklogger.service.dto.BoughtBookDTO;
-import desertzero.booklogger.service.dto.FutureBookDTO;
+import desertzero.booklogger.service.dto.*;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -106,6 +103,16 @@ public class BookController {
         try {
             bookService.updateFutureBook(updatedBookDto);
             return ResponseEntity.ok(updatedBookDto.name() + " was updated.");
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @DeleteMapping("/delete")
+    public ResponseEntity<?> deleteBook(@Valid @RequestBody DeleteRequest deleteRequest) {
+        try {
+            bookService.deleteBook(deleteRequest);
+            return ResponseEntity.ok("Book was deleted.");
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
