@@ -49,7 +49,23 @@
 
         <div id="book-container"></div>
         <p>You can update a book by clicking/pressing the cover!</p>
-        <button id="add-book">Add Book</button>
+        <button class="book-menu-button" id="add-book">Add Book</button>
+        <button class="book-menu-button" id="download-data">Download Data</button>
+        <label id="import-label">
+            Import Data:
+            <input id="data-file" type="file" accept=".json,application/json">
+        </label>
+        <form id="import-options">
+            <label>
+                Add to List
+                <input type="radio" name="import" value="add" checked>
+            </label>
+            <label>
+                Replace List
+                <input type="radio" name="import" value="replace">
+            </label>
+            <button>Import</button>
+        </form>
         
         <script type="module" src="../../dist/script/booklist.js" defer></script>
         <script type="module" src="../../dist/script/wishlist.js" defer></script>

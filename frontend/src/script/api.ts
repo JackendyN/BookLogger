@@ -1,4 +1,5 @@
 import { CurrentBook, FutureBook, OnlineCover } from "./bookinterfaces.js";
+import { getCover, getCoverFile } from "./coverstorage.js";
 import { BookType } from "./storagemanager.js";
 
 let csrfToken: string = "";
@@ -72,6 +73,53 @@ export const addBookOnline = async (book: CurrentBook | FutureBook, type: BookTy
     }
 }
 
+export const addBooksOnline = async (books: CurrentBook[] | FutureBook[], type: BookType, replacing: boolean) => {
+    
+    for(const book of books) {
+        if(book.cover && !book["cover-public-id"]) {
+            const file = await getCoverFile(book.cover);
+            if(!file) continue;
+            await saveCoverOnline(file);
+        }
+    }
+
+    const method = replacing ? "PUT" : "POST";
+    if(type === BookType.Current) {
+        const borrowed = (books as CurrentBook[]).filter(((book) => book.obtained === "borrowed"));
+        const bought = (books as CurrentBook[]).filter(((book) => book.obtained === "bought"));
+        try {
+            await apiRequest(`/api/book/borrowed/all`, {
+                method: method,
+                body: JSON.stringify(borrowed)
+            });
+            const response = await apiRequest(`/api/book/bought/all`, {
+                method: method,
+                body: JSON.stringify(bought)
+            });
+
+            alert(response);
+
+        } catch(error) {
+            alert(error);
+        }
+
+    } else {
+        try {
+            const response = await apiRequest(`/api/book/future/all`, {
+                method: method,
+                body: JSON.stringify(books)
+            });
+
+            alert(response);
+
+        } catch(error) {
+            alert(error);
+        }
+
+    }
+
+}
+
 export const saveCoverOnline = async (imageFile: File): Promise<OnlineCover> => {
     
     const data: FormData = new FormData();
@@ -106,7 +154,6 @@ export const getBooksOnline = async (type: string): Promise<CurrentBook[] | Futu
     try {
         const response = await apiRequest("/api/book/" + type, {
             method: "GET",
-            credentials: "include"
         });
         
         return response ? JSON.parse(response) : [];

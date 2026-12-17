@@ -1,4 +1,4 @@
-import { getFutureBooks } from "./storagemanager.js";
+import { addBooks, BookType, getFutureBooks } from "./storagemanager.js";
 import { changeResetVisibility } from "./booklist.js";
 import { getCover } from "./coverstorage.js";
 let bookArray = [];
@@ -118,4 +118,39 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 document.getElementById("add-book")?.addEventListener("click", () => {
     window.location.href = "newfuturebook.html";
+});
+document.getElementById("download-data")?.addEventListener("click", () => {
+    const bookData = JSON.stringify(bookArray, null, 4);
+    const url = URL.createObjectURL(new Blob([bookData], {
+        type: "application/json"
+    }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "wishlist.json";
+    link.click();
+    URL.revokeObjectURL(url);
+});
+const isFutureBook = (obj) => {
+    return obj.obtaining !== undefined;
+};
+const importOptions = document.getElementById("import-options");
+importOptions?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const dataFile = document.getElementById("data-file");
+    const jsonFile = dataFile?.files?.[0];
+    if (!jsonFile)
+        return;
+    let content = JSON.parse(await jsonFile.text());
+    content = content.filter(isFutureBook);
+    if (content.length === 0) {
+        alert("Please provide a valid file with the correct details.");
+        return;
+    }
+    const formData = new FormData(importOptions);
+    const replacing = formData.get("import") === "replace";
+    await addBooks(content, BookType.Future, replacing);
+    dataFile.value = "";
+    importOptions.classList.remove("active");
+    bookArray = await getFutureBooks();
+    await renderBooks(bookArray);
 });

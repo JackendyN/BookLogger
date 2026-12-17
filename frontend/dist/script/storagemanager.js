@@ -1,4 +1,5 @@
-import { addBookOnline, checkAuthentication, deleteBookOnline, getBookByIDOnline, getBooksOnline, updateBookOnline } from "./api.js";
+import { addBookOnline, addBooksOnline, checkAuthentication, deleteBookOnline, getBookByIDOnline, getBooksOnline, updateBookOnline } from "./api.js";
+import { deleteCover, saveCover } from "./coverstorage.js";
 export var BookType;
 (function (BookType) {
     BookType[BookType["Current"] = 0] = "Current";
@@ -31,6 +32,45 @@ export const addBook = async (book, type) => {
     currentBooks.push(book);
     alert(book["book-name"] + " has been added to the local book collection!");
     localStorage.setItem(storageItem, JSON.stringify(currentBooks));
+};
+export const addBooks = async (books, type, replacing) => {
+    isUser = sessionStorage.getItem("guest") === "false";
+    if (isUser) {
+        await addBooksOnline(books, type, replacing);
+        return;
+    }
+    let currentBooks;
+    const storageItem = type === BookType.Current ? "local-books" : "future-local-books";
+    const storedBooks = localStorage.getItem(storageItem);
+    currentBooks = storedBooks ? JSON.parse(storedBooks) : [];
+    if (replacing) {
+        for (const book of currentBooks) {
+            if (book.cover && !book["cover-public-id"]) {
+                await deleteCover(book.cover);
+            }
+        }
+        currentBooks = books;
+    }
+    else {
+        currentBooks = currentBooks.concat(books);
+    }
+    for (const book of currentBooks) {
+        if (book["cover-public-id"] !== undefined && book.cover !== undefined) {
+            const url = URL.parse(book.cover);
+            if (!url)
+                continue;
+            await fetch(url)
+                .then(res => res.blob())
+                .then(blob => {
+                const coverId = crypto.randomUUID();
+                saveCover(coverId, blob);
+                book.cover = coverId;
+                book["cover-public-id"] = undefined;
+            });
+        }
+    }
+    localStorage.setItem(storageItem, JSON.stringify(currentBooks));
+    alert("The local book collection has been updated!");
 };
 export const getBooks = async () => {
     if (isUser) {

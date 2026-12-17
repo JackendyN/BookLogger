@@ -1,3 +1,4 @@
+import { getCoverFile } from "./coverstorage.js";
 import { BookType } from "./storagemanager.js";
 let csrfToken = "";
 const API_URL = "http://localhost:8080";
@@ -57,6 +58,47 @@ export const addBookOnline = async (book, type) => {
         alert(error);
     }
 };
+export const addBooksOnline = async (books, type, replacing) => {
+    for (const book of books) {
+        if (book.cover && !book["cover-public-id"]) {
+            const file = await getCoverFile(book.cover);
+            if (!file)
+                continue;
+            await saveCoverOnline(file);
+        }
+    }
+    const method = replacing ? "PUT" : "POST";
+    if (type === BookType.Current) {
+        const borrowed = books.filter(((book) => book.obtained === "borrowed"));
+        const bought = books.filter(((book) => book.obtained === "bought"));
+        try {
+            await apiRequest(`/api/book/borrowed/all`, {
+                method: method,
+                body: JSON.stringify(borrowed)
+            });
+            const response = await apiRequest(`/api/book/bought/all`, {
+                method: method,
+                body: JSON.stringify(bought)
+            });
+            alert(response);
+        }
+        catch (error) {
+            alert(error);
+        }
+    }
+    else {
+        try {
+            const response = await apiRequest(`/api/book/future/all`, {
+                method: method,
+                body: JSON.stringify(books)
+            });
+            alert(response);
+        }
+        catch (error) {
+            alert(error);
+        }
+    }
+};
 export const saveCoverOnline = async (imageFile) => {
     const data = new FormData();
     data.append('file', imageFile);
@@ -84,7 +126,6 @@ export const getBooksOnline = async (type) => {
     try {
         const response = await apiRequest("/api/book/" + type, {
             method: "GET",
-            credentials: "include"
         });
         return response ? JSON.parse(response) : [];
     }

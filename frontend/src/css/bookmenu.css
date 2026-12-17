@@ -31,7 +31,7 @@ h1 {
     margin-left: 25px;
 }
 
-#filter-button:hover, #filter-menu > button:hover {
+#filter-button:hover, #filter-menu > button:hover, #import-options button:hover {
     background-color: #f4f6ff;
     cursor: pointer;
 }
@@ -148,7 +148,7 @@ p {
     text-align: center;
 }
 
-#add-book, #download {
+.book-menu-button {
     display: block;
     margin-left: auto;
     margin-right: auto;
@@ -164,7 +164,42 @@ p {
     font-size: 17px;
 }
 
-#add-book:hover, #download:hover {
+.book-menu-button:hover {
     background-color: #24326e;
     cursor: pointer;
+}
+
+#import-label {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    margin: 10px auto;
+    font-size: 18px;
+}
+
+#import-options {
+    display: none;
+}
+
+#import-options.active {
+    display: flex;
+    margin: 20px auto;
+    width: 50%;
+    max-width: 600px;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+#import-options button {
+    width: 80%;
+    max-width: 400px;
+    height: 28px;
+    margin-top: 5px;
+    background-color: #e1e6ff;
+    border-width: 0px;
+    border-radius: 3px;
 }

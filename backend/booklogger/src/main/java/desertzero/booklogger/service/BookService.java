@@ -29,6 +29,12 @@ public class BookService {
         this.futureBookRepository = futureBookRepository;
     }
 
+    public void addBorrowedBooks(List<BorrowedBookDTO> dtos) {
+        borrowedBookRepository.saveAll(dtos.stream()
+            .map(bookMapper::toBorrowedBook)
+            .toList());
+    }
+
     public void addBorrowedBook(BorrowedBookDTO dto) {
         BorrowedBook book = bookMapper.toBorrowedBook(dto);
         borrowedBookRepository.save(book);
@@ -39,9 +45,23 @@ public class BookService {
         boughtBookRepository.save(book);
     }
 
+    public void addBoughtBooks(List<BoughtBookDTO> dtos) {
+        boughtBookRepository.saveAll(dtos.stream()
+            .map(bookMapper::toBoughtBook)
+            .toList());
+    }
+
     public void addFutureBook(FutureBookDTO dto) {
         FutureBook book = bookMapper.toFutureBook(dto);
         futureBookRepository.save(book);
+    }
+
+    public void addFutureBooks(List<FutureBookDTO> dtos) {
+        futureBookRepository.saveAll(
+            dtos.stream()
+                .map(bookMapper::toFutureBook)
+                .toList()
+        );
     }
 
     public List<BookDTO> getCurrentBooks() {
@@ -51,14 +71,14 @@ public class BookService {
             .orElse(List.of())
             .stream()
             .map(bookMapper::toBorrowedDto)
-            .map((book) -> (BookDTO) book)
+            .map(BookDTO.class::cast)
             .toList());
         books.addAll(boughtBookRepository
             .findByUser_userId(userId)
             .orElse(List.of())
             .stream()
             .map(bookMapper::toBoughtDto)
-            .map((book) -> (BookDTO) book)
+            .map(BookDTO.class::cast)
             .toList()
         );
         return books;
@@ -184,6 +204,67 @@ public class BookService {
             } catch (IOException ignored) {}
         }
 
+    }
+
+    @Transactional
+    public void replaceBorrowedBooks(List<BorrowedBookDTO> dtos) {
+        List<BorrowedBook> books = getCurrentBooks()
+            .stream()
+            .filter(BorrowedBookDTO.class::isInstance)
+            .map((book) -> (BorrowedBookDTO) book)
+            .map(bookMapper::toBorrowedBook)
+            .toList();
+        for(BorrowedBook book : books) {
+            if(book.getCoverPublicId() != null) {
+                try {
+                    coverService.deleteCover(book.getCoverPublicId());
+                } catch (IOException ignored) {}
+            }
+        }
+
+        Long userId = userService.getUserLoggedIn().getUserId();
+        borrowedBookRepository.deleteByUser_userId(userId);
+        addBorrowedBooks(dtos);
+    }
+
+    @Transactional
+    public void replaceBoughtBooks(List<BoughtBookDTO> dtos) {
+        List<BoughtBook> books = getCurrentBooks()
+            .stream()
+            .filter(BoughtBookDTO.class::isInstance)
+            .map((book) -> (BoughtBookDTO) book)
+            .map(bookMapper::toBoughtBook)
+            .toList();
+        for(BoughtBook book : books) {
+            if(book.getCoverPublicId() != null) {
+                try {
+                    coverService.deleteCover(book.getCoverPublicId());
+                } catch (IOException ignored) {}
+            }
+        }
+
+        Long userId = userService.getUserLoggedIn().getUserId();
+        boughtBookRepository.deleteByUser_userId(userId);
+        addBoughtBooks(dtos);
+    }
+
+    @Transactional
+    public void replaceFutureBooks(List<FutureBookDTO> dtos) {
+        List<FutureBook> books = getFutureBooks()
+            .stream()
+            .map(bookMapper::toFutureBook)
+            .toList();
+        for(FutureBook book : books) {
+            if(book.getCoverPublicId() != null) {
+                try {
+                    coverService.deleteCover(book.getCoverPublicId());
+                } catch (IOException ignored) {}
+            }
+        }
+
+        Long userId = userService.getUserLoggedIn().getUserId();
+        futureBookRepository.deleteByUser_userId(userId);
+        addFutureBooks(dtos);
     }
 
 }

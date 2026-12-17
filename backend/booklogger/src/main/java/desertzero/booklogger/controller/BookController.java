@@ -24,15 +24,33 @@ public class BookController {
         return ResponseEntity.ok("Book added to system.");
     }
 
+    @PostMapping("/borrowed/all")
+    public ResponseEntity<String> addBorrowedBooks(@Valid @RequestBody List<BorrowedBookDTO> dtos) {
+        bookService.addBorrowedBooks(dtos);
+        return ResponseEntity.ok("Books added to system.");
+    }
+
     @PostMapping("/bought")
     public ResponseEntity<String> addBoughtBook(@Valid @RequestBody BoughtBookDTO dto) {
         bookService.addBoughtBook(dto);
         return ResponseEntity.ok("Book added to system.");
     }
 
+    @PostMapping("/bought/all")
+    public ResponseEntity<String> addBoughtBooks(@Valid @RequestBody List<BoughtBookDTO> dtos) {
+        bookService.addBoughtBooks(dtos);
+        return ResponseEntity.ok("Books added to system.");
+    }
+
     @PostMapping("/future")
     public ResponseEntity<String> addFutureBook(@Valid @RequestBody FutureBookDTO dto) {
         bookService.addFutureBook(dto);
+        return ResponseEntity.ok("Book added to system.");
+    }
+
+    @PostMapping("/future/all")
+    public ResponseEntity<String> addFutureBooks(@Valid @RequestBody List<FutureBookDTO> dtos) {
+        bookService.addFutureBooks(dtos);
         return ResponseEntity.ok("Book added to system.");
     }
 
@@ -116,6 +134,24 @@ public class BookController {
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
+    }
+
+    @PutMapping("/borrowed/all")
+    public ResponseEntity<String> replaceBorrowedBooks(@Valid @RequestBody List<BorrowedBookDTO> dtos) {
+        bookService.replaceBorrowedBooks(dtos);
+        return ResponseEntity.ok("All books in book log were replaced.");
+    }
+
+    @PutMapping("/bought/all")
+    public ResponseEntity<String> replaceBoughtBooks(@Valid @RequestBody List<BoughtBookDTO> dtos) {
+        bookService.replaceBoughtBooks(dtos);
+        return ResponseEntity.ok("All books in the book log were replaced.");
+    }
+
+    @PutMapping("/future/all")
+    public ResponseEntity<String> replaceFutureBooks(@Valid @RequestBody List<FutureBookDTO> dtos) {
+        bookService.replaceFutureBooks(dtos);
+        return ResponseEntity.ok("All books in wishlist were replaced.");
     }
 
 }

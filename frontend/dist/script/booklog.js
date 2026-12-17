@@ -1,5 +1,5 @@
 import { changeResetVisibility } from "./booklist.js";
-import { getBooks } from "./storagemanager.js";
+import { addBooks, BookType, getBooks } from "./storagemanager.js";
 import { getCover } from "./coverstorage.js";
 let bookArray = [];
 document.addEventListener("DOMContentLoaded", async () => {
@@ -218,4 +218,39 @@ const renderBooks = async (books) => {
 };
 document.getElementById("add-book")?.addEventListener("click", () => {
     window.location.href = "newbook.html";
+});
+document.getElementById("download-data")?.addEventListener("click", () => {
+    const bookData = JSON.stringify(bookArray, null, 4);
+    const url = URL.createObjectURL(new Blob([bookData], {
+        type: "application/json"
+    }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "book-log.json";
+    link.click();
+    URL.revokeObjectURL(url);
+});
+const isCurrentBook = (obj) => {
+    return obj.obtained !== undefined;
+};
+const importOptions = document.getElementById("import-options");
+importOptions?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const dataFile = document.getElementById("data-file");
+    const jsonFile = dataFile?.files?.[0];
+    dataFile.value = "";
+    importOptions.classList.remove("active");
+    if (!jsonFile)
+        return;
+    let content = JSON.parse(await jsonFile.text());
+    content = content.filter(isCurrentBook);
+    if (content.length === 0) {
+        alert("Please provide a valid file with the correct details.");
+        return;
+    }
+    const formData = new FormData(importOptions);
+    const replacing = formData.get("import") === "replace";
+    await addBooks(content, BookType.Current, replacing);
+    bookArray = await getBooks();
+    await renderBooks(bookArray);
 });

@@ -63,6 +63,32 @@ export const getCover = async (coverId: string): Promise<string | null> => {
     });
 }
 
+export const getCoverFile = async (coverId: string): Promise<File | null> => {
+    const db = await openDatabase();
+
+    return new Promise((resolve, reject) => {
+        const transaction = db.transaction(STORE_NAME, "readonly");
+        const store = transaction.objectStore(STORE_NAME);
+        const request = store.get(coverId);
+
+        request.onsuccess = () => {
+            db.close();
+            const imageFile = request.result as File | undefined;
+            if (!imageFile) {
+                resolve(null);
+                return;
+            }
+
+            resolve(imageFile);
+        };
+
+        request.onerror = () => {
+            db.close();
+            reject(request.error);
+        };
+    });
+}
+
 export const deleteCover = async (coverId: string): Promise<boolean> => {
     const db = await openDatabase();
     return new Promise((resolve, reject) => {

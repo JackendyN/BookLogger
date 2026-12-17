@@ -33,3 +33,17 @@ export const changeResetVisibility = (status: "show" | "hide") => {
         filterResetButton.style.display = "none";
     }
 }
+
+const dataFileInput = document.getElementById("data-file") as HTMLInputElement;
+dataFileInput?.addEventListener("change", () => {
+    const jsonFile = dataFileInput.files?.[0];
+    const importOptions = document.getElementById("import-options");
+    if(!jsonFile) return;
+    if (!jsonFile.name.endsWith(".json")) {
+        alert("Please select a JSON file.");
+        importOptions?.classList.remove("active"); 
+        dataFileInput.value = "";
+        return;
+    }
+    importOptions?.classList.add("active");
+});
