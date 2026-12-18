@@ -87,7 +87,7 @@ public class SecurityConfig {
         serializer.setCookieName("SESSION");
         serializer.setCookieMaxAge(5 * 24 * 60 * 60);
         serializer.setUseHttpOnlyCookie(true);
-        serializer.setSameSite("Lax");
+        serializer.setSameSite("None");
         return serializer;
     }
 
