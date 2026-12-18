@@ -180,6 +180,6 @@ export const deleteFutureBook = async (id) => {
         return false;
     bookArray.splice(currentBookIndex, 1);
     localStorage.setItem("future-local-books", JSON.stringify(bookArray));
-    alert(`${currentBook["book-name"]} has been removed.`);
+    alert(`${currentBook["book-name"]} has been removed from wishlist.`);
     return true;
 };

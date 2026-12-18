@@ -44,7 +44,7 @@ input:not(input[type="file"]), select {
     height: auto;
 }
 
-form button, #remove-book {
+form button, #remove-book, #move-book {
     display: block;
     margin: 40px auto;
     background-color: #5170ff;
@@ -58,7 +58,11 @@ form button, #remove-book {
     border: 0px solid rgba(0,0,0,0);
 }
 
-form button:hover {
+#move-book {
+    font-size: 19px;
+}
+
+form button:hover, #move-book:hover {
     background-color: #3d5ef9;
     cursor: pointer;
 }

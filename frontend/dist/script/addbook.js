@@ -1,9 +1,32 @@
-import { addBook, nextID, BookType } from "./storagemanager.js";
+import { addBook, nextID, BookType, getBookByID, deleteFutureBook } from "./storagemanager.js";
 import { hideInputs, showInputs } from "./bookform.js";
 import { saveCoverOnline } from "./api.js";
+import { getCover } from "./coverstorage.js";
 const isUser = sessionStorage.getItem("guest") === "false";
 document.getElementById("back")?.addEventListener("click", () => {
     window.location.href = "books.html";
+});
+let movingBook;
+let deletedBook;
+document.addEventListener("DOMContentLoaded", async () => {
+    const params = new URLSearchParams(window.location.search);
+    movingBook = Boolean(params.get("moving"));
+    if (movingBook) {
+        const deletedBookId = Number(params.get("id"));
+        deletedBook = await getBookByID(deletedBookId, "future");
+        if (!deletedBook)
+            return;
+        const name = document.getElementById("book-name");
+        const author = document.getElementById("author-name");
+        const coverPreview = document.getElementById("cover-preview");
+        name.value = deletedBook["book-name"];
+        author.value = deletedBook["author-name"];
+        if (deletedBook.cover) {
+            const prevCover = isUser ? deletedBook.cover : await getCover(deletedBook.cover);
+            if (prevCover)
+                coverPreview.src = prevCover;
+        }
+    }
 });
 const obtainSelect = document.getElementById("obtain-select");
 const borrowedValues = document.getElementById("borrowed-values");
@@ -37,6 +60,10 @@ bookForm?.addEventListener("submit", async (e) => {
         isReading: Boolean(formData.get("reading")),
         obtained: formData.get("obtained")?.toString(),
     };
+    if (movingBook) {
+        bookInformation.cover = deletedBook.cover;
+        bookInformation.coverPublicId = deletedBook["cover-public-id"];
+    }
     const coverInput = document.getElementById("cover");
     if (isUser) {
         const imageFile = coverInput.files?.[0];
@@ -105,5 +132,7 @@ bookForm?.addEventListener("submit", async (e) => {
         return;
     }
     await addBook(newBook, BookType.Current);
+    if (movingBook)
+        await deleteFutureBook(deletedBook["book-id"]);
     window.location.href = "books.html";
 });

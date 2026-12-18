@@ -1,12 +1,39 @@
-import { BoughtBook, BorrowedBook, CurrentBook } from "./bookinterfaces";
-import { addBook, nextID, BookType } from "./storagemanager.js";
+import { CurrentBook, FutureBook } from "./bookinterfaces";
+import { addBook, nextID, BookType, getBookByID, deleteBook, deleteFutureBook } from "./storagemanager.js";
 import { hideInputs, showInputs } from "./bookform.js";
 import { saveCoverOnline } from "./api.js";
+import { getCover } from "./coverstorage.js";
 
 const isUser = sessionStorage.getItem("guest") === "false";
 
 document.getElementById("back")?.addEventListener("click", () => {
     window.location.href = "books.html";
+});
+
+let movingBook: boolean;
+let deletedBook: FutureBook;
+
+document.addEventListener("DOMContentLoaded", async () => {
+    const params = new URLSearchParams(window.location.search);
+    movingBook = Boolean(params.get("moving"));
+    if(movingBook) {
+
+        const deletedBookId = Number(params.get("id"));
+        deletedBook = await getBookByID(deletedBookId, "future") as FutureBook;
+        if(!deletedBook) return;
+        const name = document.getElementById("book-name") as HTMLInputElement;
+        const author = document.getElementById("author-name") as HTMLInputElement;
+        const coverPreview = document.getElementById("cover-preview") as HTMLImageElement;
+        
+        name.value = deletedBook["book-name"];
+        author.value = deletedBook["author-name"];
+
+        if(deletedBook.cover) {
+            const prevCover = isUser ? deletedBook.cover : await getCover(deletedBook.cover);
+            if(prevCover) coverPreview.src = prevCover;
+        }
+        
+    }
 });
 
 const obtainSelect = document.getElementById("obtain-select") as HTMLSelectElement;
@@ -54,6 +81,11 @@ bookForm?.addEventListener("submit", async (e: Event) => {
         isReading: Boolean(formData.get("reading")),
         obtained: formData.get("obtained")?.toString(),
     };
+
+    if(movingBook) {
+        bookInformation.cover = deletedBook.cover;
+        bookInformation.coverPublicId = deletedBook["cover-public-id"];
+    }
 
     const coverInput = document.getElementById("cover") as HTMLInputElement;
     if(isUser) {
@@ -129,5 +161,6 @@ bookForm?.addEventListener("submit", async (e: Event) => {
     }
 
     await addBook(newBook, BookType.Current);
+    if(movingBook) await deleteFutureBook(deletedBook["book-id"]);
     window.location.href = "books.html";
 });

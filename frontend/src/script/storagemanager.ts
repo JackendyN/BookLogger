@@ -192,6 +192,6 @@ export const deleteFutureBook = async (id: number): Promise<boolean> => {
     if(currentBookIndex === -1) return false;
     bookArray.splice(currentBookIndex, 1);
     localStorage.setItem("future-local-books", JSON.stringify(bookArray));
-    alert(`${currentBook["book-name"]} has been removed.`);
+    alert(`${currentBook["book-name"]} has been removed from wishlist.`);
     return true;
 }

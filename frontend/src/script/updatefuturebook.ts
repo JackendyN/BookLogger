@@ -84,6 +84,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 });
 
+document.getElementById("move-book")?.addEventListener("click", async () => {
+    if(confirm("This action will move this book to the book log and remove it from the wishlist. Only proceed if you are SURE.")) {
+        window.location.href = "newbook.html?moving=true&id=" + bookId;
+    }
+});
+
 const errorRedirect = () => {
     alert("Something went wrong. Try again later.");
     window.location.href = "wishlist.html";

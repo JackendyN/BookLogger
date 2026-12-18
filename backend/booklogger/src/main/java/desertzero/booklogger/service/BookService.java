@@ -122,7 +122,7 @@ public class BookService {
     }
 
     // For extracting shared logic between update functions
-    public void updateBook(Book book, BookDTO updatedBookDto) {
+    private void updateBook(Book book, BookDTO updatedBookDto) {
         book.setName(updatedBookDto.name());
         book.setAuthor(updatedBookDto.author());
 
@@ -178,6 +178,14 @@ public class BookService {
         futureBookRepository.save(book);
     }
 
+    private void deleteCover(Book book) {
+        if(book.getCoverPublicId() != null) {
+            try {
+                coverService.deleteCover(book.getCoverPublicId());
+            } catch (IOException ignored) {}
+        }
+    }
+
     @Transactional
     public void deleteBook(DeleteRequest deleteRequest) {
         BookRepository repository = switch (deleteRequest.type()) {
@@ -198,10 +206,8 @@ public class BookService {
             throw new IllegalArgumentException("Book could not be deleted");
         }
 
-        if(book != null && book.getCoverPublicId() != null) {
-            try {
-                coverService.deleteCover(book.getCoverPublicId());
-            } catch (IOException ignored) {}
+        if(book != null) {
+            deleteCover(book);
         }
 
     }
@@ -214,13 +220,7 @@ public class BookService {
             .map((book) -> (BorrowedBookDTO) book)
             .map(bookMapper::toBorrowedBook)
             .toList();
-        for(BorrowedBook book : books) {
-            if(book.getCoverPublicId() != null) {
-                try {
-                    coverService.deleteCover(book.getCoverPublicId());
-                } catch (IOException ignored) {}
-            }
-        }
+        books.forEach(this::deleteCover);
 
         Long userId = userService.getUserLoggedIn().getUserId();
         borrowedBookRepository.deleteByUser_userId(userId);
@@ -235,13 +235,7 @@ public class BookService {
             .map((book) -> (BoughtBookDTO) book)
             .map(bookMapper::toBoughtBook)
             .toList();
-        for(BoughtBook book : books) {
-            if(book.getCoverPublicId() != null) {
-                try {
-                    coverService.deleteCover(book.getCoverPublicId());
-                } catch (IOException ignored) {}
-            }
-        }
+        books.forEach(this::deleteCover);
 
         Long userId = userService.getUserLoggedIn().getUserId();
         boughtBookRepository.deleteByUser_userId(userId);
@@ -254,13 +248,7 @@ public class BookService {
             .stream()
             .map(bookMapper::toFutureBook)
             .toList();
-        for(FutureBook book : books) {
-            if(book.getCoverPublicId() != null) {
-                try {
-                    coverService.deleteCover(book.getCoverPublicId());
-                } catch (IOException ignored) {}
-            }
-        }
+        books.forEach(this::deleteCover);
 
         Long userId = userService.getUserLoggedIn().getUserId();
         futureBookRepository.deleteByUser_userId(userId);
