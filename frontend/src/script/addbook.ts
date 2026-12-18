@@ -1,5 +1,5 @@
 import { CurrentBook, FutureBook } from "./bookinterfaces";
-import { addBook, nextID, BookType, getBookByID, deleteBook, deleteFutureBook } from "./storagemanager.js";
+import { addBook, nextID, BookType, getBookByID, deleteFutureBook } from "./storagemanager.js";
 import { hideInputs, showInputs } from "./bookform.js";
 import { saveCoverOnline } from "./api.js";
 import { getCover } from "./coverstorage.js";

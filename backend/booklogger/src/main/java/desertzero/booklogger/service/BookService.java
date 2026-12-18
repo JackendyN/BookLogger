@@ -206,7 +206,7 @@ public class BookService {
             throw new IllegalArgumentException("Book could not be deleted");
         }
 
-        if(book != null) {
+        if(book != null && !deleteRequest.type().equals("future")) {
             deleteCover(book);
         }
 

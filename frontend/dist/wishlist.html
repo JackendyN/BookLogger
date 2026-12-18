@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>Wishlist - Book Logger</title>
+        <meta name="description" content="Web application for logging books read and books that are wished for.">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="../css/styles.css">
+        <link rel="stylesheet" href="../css/bookmenu.css">
+        <link rel="stylesheet" href="../css/wishlist.css">
+        <link rel="stylesheet" type="text/css" href="//fonts.googleapis.com/css?family=Alice" />
+        <link rel="apple-touch-icon" sizes="180x180" href="../../assets/apple-touch-icon.png">
+        <link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32x32.png">
+        <link rel="icon" type="image/png" sizes="16x16" href="../../assets/favicon-16x16.png">
+        <link rel="manifest" href="../../assets/site.webmanifest">
+    </head>
+    <body>
+        <button id="back">←</button>
+        <h1><span class="bold">Book Wishlist</span></h1>
+
+        <button id="filter-button" aria-haspopup="true">Filters</button>
+        <div id="filter-menu">
+            <button id="obtained-button">Method Obtained</button>
+                <div id="obtain-submenu" class="submenu">
+                    <form id="obtain-filter-form">
+                        <label>Borrowing: 
+                            <input type="checkbox" value="borrowed" name="borrowed" checked>
+                        </label>
+                        <label>Owning: 
+                            <input type="checkbox" value="owned" name="owned" checked>
+                        </label>
+                        <button type="submit">Update</button>
+                    </form>
+                </div>
+                <button id="author-button">Author</button>
+                <div id="author-submenu" class="submenu">
+                    <form id="author-filter-form">
+                        <label> Author:
+                            <input required type="text" id="author-filter-input">
+                        </label>
+                        <button type="submit">Update</button>
+                    </form>
+                </div>
+        </div>
+        <button id="reset-filters">Reset Filters</button>
+        <label for="search"> Search: 
+            <input type="text" id="search">
+        </label>
+
+        <div id="book-container"></div>
+        <p>You can update a book by clicking/pressing the cover!</p>
+        <button class="book-menu-button" id="add-book">Add Book</button>
+        <button class="book-menu-button" id="download-data">Download Data</button>
+        <label id="import-label">
+            Import Data:
+            <input id="data-file" type="file" accept=".json,application/json">
+        </label>
+        <form id="import-options">
+            <label>
+                Add to List
+                <input type="radio" name="import" value="add" checked>
+            </label>
+            <label>
+                Replace List
+                <input type="radio" name="import" value="replace">
+            </label>
+            <p id="guest-warning">(Importing guest book lists between browsers WILL NOT transfer covers)</p>
+            <button>Import</button>
+        </form>
+        
+        <script type="module" src="./script/booklist.js" defer></script>
+        <script type="module" src="./script/wishlist.js" defer></script>
+    </body>
+</html>
