@@ -78,8 +78,11 @@ export const addBooksOnline = async (books: CurrentBook[] | FutureBook[], type: 
     for(const book of books) {
         if(book.cover && !book["cover-public-id"]) {
             const file = await getCoverFile(book.cover);
-            if(!file) continue;
-            await saveCoverOnline(file);
+            if(!file) {
+                book.cover = undefined;
+            } else {
+                await saveCoverOnline(file);
+            }
         }
     }
 

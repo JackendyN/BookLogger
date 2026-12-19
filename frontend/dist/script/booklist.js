@@ -43,10 +43,4 @@ dataFileInput?.addEventListener("change", () => {
         return;
     }
     importOptions?.classList.add("active");
-    if (sessionStorage.getItem("guest") === "false") {
-        const warning = document.getElementById("guest-warning");
-        if (!warning)
-            return;
-        warning.style.display = "none";
-    }
 });
