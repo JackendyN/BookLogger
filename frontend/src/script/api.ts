@@ -3,7 +3,7 @@ import { getCover, getCoverFile } from "./coverstorage.js";
 import { BookType } from "./storagemanager.js";
 
 let csrfToken: string = "";
-const API_URL = "https://backend-production-0ef9062d.up.railway.app";
+const API_URL = "";
 
 const initializeCSRF = async () => {
     const response = await fetch(`${API_URL}/api/auth/csrf`, {
