@@ -71,13 +71,13 @@ if (search) {
     });
 }
 
-const renderBooks = (books: FutureBook[]) => {
+const renderBooks = async (books: FutureBook[]) => {
     books = applyFilters(books);
     const bookContainer = document.getElementById("book-container");
     if (!bookContainer) return;
     bookContainer.innerHTML = "";
 
-    books.forEach(async (book) => {
+    for(const book of books) {
         const listing = document.createElement("div");
         listing.className = "book-listing";
         if(book.cover) {
@@ -125,7 +125,7 @@ const renderBooks = (books: FutureBook[]) => {
                 window.location.href = `updatefuturebook.html?id=${book["book-id"]}&type=future`;
             })
         );
-    });
+    }
 };
 
 document.addEventListener("DOMContentLoaded", async () => {

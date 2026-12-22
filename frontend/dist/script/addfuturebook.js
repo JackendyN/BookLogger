@@ -13,11 +13,11 @@ futureBookForm?.addEventListener("submit", async (e) => {
     const coverInput = document.getElementById("cover");
     if (isUser) {
         const imageFile = coverInput.files?.[0];
-        if (!imageFile)
-            return;
-        const onlineImage = await saveCoverOnline(imageFile);
-        cover = onlineImage.url;
-        coverPublicId = onlineImage["cover-public-id"];
+        if (imageFile) {
+            const onlineImage = await saveCoverOnline(imageFile);
+            cover = onlineImage.url;
+            coverPublicId = onlineImage["cover-public-id"];
+        }
     }
     else {
         const coverId = coverInput.dataset.coverId;
